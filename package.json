@@ -1,0 +1,23 @@
+{
+  "name": "xnxx-loader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "XNXX Loader - iOS patch deck with a rotating GLB, sealed XNXXPATCH packages and a sandbox compatibility matrix.",
+  "scripts": {
+    "build": "node tools/build_web.mjs",
+    "dev": "node tools/build_web.mjs && node tools/serve.mjs 5173",
+    "start": "node tools/serve.mjs 5173",
+    "patches": "python tools/build_patches.py",
+    "verify": "node tools/verify.mjs",
+    "sign": "node tools/sign_manifest.mjs",
+    "feed:upload": "node cloudflare/upload.mjs --bucket xnxx-patches"
+  },
+  "devDependencies": {
+    "esbuild": "0.21.5",
+    "three": "0.169.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

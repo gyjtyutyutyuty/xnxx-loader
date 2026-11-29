@@ -1,0 +1,15 @@
+name = "xnxx-patch-feed"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "xnxx-patches"
+
+[vars]
+# Comma-separated origins allowed to fetch the feed from a browser.
+# The iOS shell and curl send no Origin and are not affected.
+ALLOWED_ORIGINS = "http://localhost:5173"
+
+[observability]
+enabled = true

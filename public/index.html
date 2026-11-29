@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080a" />
+  <meta name="description" content="XNXX Loader — iOS patch deck, sandbox route matrix, sealed XNXXPATCH packages." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="xnxx-feed" content="" />
+  <meta name="xnxx-feed-key" content="jAQQlaABfsYyjqZzEEpq+gSddWJqSF2Jq2+wpgphLNc=" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://*.workers.dev https://*.pages.dev https://*.r2.dev; object-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <title>XNXX LOADER — iOS patch deck</title>
+  <link rel="icon" href="assets/logo/xnxx.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div class="bg" id="bg" aria-hidden="true">
+    <img src="assets/bg/bg-01.jpg" alt="" class="is-on" />
+    <img src="assets/bg/bg-02.jpg" alt="" />
+    <img src="assets/bg/bg-03.jpg" alt="" />
+    <div class="bg-veil"></div>
+  </div>
+
+  <div class="wordmark" aria-hidden="true"><span>PATCH</span><em>DECK</em></div>
+
+  <div id="stage-wrap">
+    <canvas id="stage" aria-label="Rotating 3D model"></canvas>
+  </div>
+  <div class="stage-glow" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="XNXX Loader home">
+      <span class="brand-word">XNXX<span class="brand-dot">.</span></span>
+      <span class="brand-sub">LOADER</span>
+    </a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="#compat">COMPAT</a>
+      <a href="#library">PATCHES</a>
+      <a href="#deck">DECK</a>
+    </nav>
+    <div class="top-status">
+      <span class="chip" id="device-chip"><i class="dot"></i><span id="device-label">detecting…</span></span>
+      <button class="icon-btn" id="bg-toggle" type="button" title="Toggle background" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5c5.5 0 9.5 5.2 9.5 7s-4 7-9.5 7S2.5 13.8 2.5 12 6.5 5 12 5Zm0 2C8.2 7 4.9 10.6 4.6 12c.3 1.4 3.6 5 7.4 5s7.1-3.6 7.4-5C19.1 10.6 15.8 7 12 7Zm0 1.6A3.4 3.4 0 1 1 12 15.4a3.4 3.4 0 0 1 0-6.8Z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+    <section class="hero" aria-label="Deck">
+      <div class="hero-kicker"><span class="live"></span> SANDBOX DECK <span class="sep">/</span> 18+</div>
+      <p class="hero-sub">Sealed packages. Sandbox routes for iOS&nbsp;12 → 27.3.</p>
+      <div class="hero-status" id="model-status"><span class="dot"></span><span>model · loading</span></div>
+    </section>
+
+    <aside class="panel compat" id="compat" aria-label="Sandbox compatibility">
+      <div class="panel-head">
+        <h2>Sandbox route</h2>
+        <span class="tag" id="route-tag">auto</span>
+      </div>
+
+      <div class="picker">
+        <label>iOS version
+          <span class="select-row">
+            <select id="major" aria-label="iOS major"></select>
+            <select id="minor" aria-label="iOS minor"></select>
+            <select id="patch" aria-label="iOS patch"></select>
+          </span>
+        </label>
+        <div class="picker-actions">
+          <button class="btn ghost" id="detect" type="button">Detect this device</button>
+          <button class="btn ghost" id="latest" type="button">Latest</button>
+        </div>
+      </div>
+
+      <div class="route" id="route">
+        <div class="route-top">
+          <span class="route-state" id="route-state">—</span>
+          <span class="route-range" id="route-range"></span>
+        </div>
+        <div class="route-chain" id="route-chain">—</div>
+        <dl class="route-grid">
+          <div><dt>sandbox</dt><dd id="route-sandbox">—</dd></div>
+          <div><dt>container</dt><dd id="route-container">—</dd></div>
+          <div><dt>app group</dt><dd id="route-group">—</dd></div>
+          <div><dt>builds</dt><dd id="route-builds">—</dd></div>
+        </dl>
+        <p class="route-note" id="route-note"></p>
+      </div>
+
+      <div class="matrix-head">
+        <span>matrix</span><span class="matrix-legend"><i class="dot ok"></i>verified <i class="dot warn"></i>legacy <i class="dot bad"></i>blocked</span>
+      </div>
+      <ul class="matrix" id="matrix"></ul>
+    </aside>
+
+    <aside class="panel library" id="library" aria-label="Patch library">
+      <div class="panel-head">
+        <h2>Patch library</h2>
+        <span class="tag" id="count-tag">—</span>
+      </div>
+
+      <div class="session glass" id="session">
+        <div class="session-top">
+          <span class="session-label">patch session</span>
+          <span class="session-count" id="session-count">0 armed</span>
+        </div>
+        <div class="session-meter"><i id="session-meter"></i></div>
+        <div class="session-foot">
+          <span id="session-size">no packages armed</span>
+          <button class="btn glass tiny" id="restore" type="button" disabled>Restore</button>
+        </div>
+      </div>
+
+      <div class="feeds">
+        <section class="feed" aria-label="FF MAX patches">
+          <header class="feed-head">
+            <h3>FF MAX</h3>
+            <span class="feed-count" id="count-max">—</span>
+          </header>
+          <div class="cards" id="cards-max">
+            <div class="card skeleton"></div>
+            <div class="card skeleton"></div>
+          </div>
+        </section>
+
+        <section class="feed" aria-label="FF Normal patches">
+          <header class="feed-head">
+            <h3>FF Normal</h3>
+            <span class="feed-count" id="count-normal">—</span>
+          </header>
+          <div class="cards" id="cards-normal">
+            <div class="card skeleton"></div>
+            <div class="card skeleton"></div>
+          </div>
+        </section>
+      </div>
+      <div class="library-foot">
+        <span class="seal" id="feed-tag">feed · local</span>
+        <span class="seal">XNXXPATCH v2</span>
+        <span class="seal">AES-256-GCM</span>
+        <span class="seal">SHA-256</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>iOS 12 → 27.3</span><b>·</b>
+      <span>checkm8</span><b>·</b>
+      <span>Dopamine</span><b>·</b>
+      <span>kexploit_opa334 + sandbox_escape</span><b>·</b>
+      <span>bad_query</span><b>·</b>
+      <span>worse_query</span><b>·</b>
+      <span>17 sealed packages</span><b>·</b>
+      <span>Free Fire MAX + Normal</span><b>·</b>
+      <span>iOS 12 → 27.3</span><b>·</b>
+      <span>checkm8</span><b>·</b>
+      <span>Dopamine</span><b>·</b>
+      <span>kexploit_opa334 + sandbox_escape</span><b>·</b>
+      <span>bad_query</span><b>·</b>
+      <span>worse_query</span><b>·</b>
+      <span>17 sealed packages</span><b>·</b>
+      <span>Free Fire MAX + Normal</span><b>·</b>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
