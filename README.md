@@ -134,7 +134,9 @@ The worker and upload steps live in `cloudflare/` (`npm run feed:upload`). The p
 npm run verify
 ```
 
-Walks every selectable iOS build (12.0 through 27.4, every minor and patch), asserts the resolved chain, boundary states (18.7.2 unverified, 27.3.0 experimental, 27.4 read-only), round-trips every matrix row, checks the manifest against the files on disk, verifies the Ed25519 signature, opens all 17 sealed containers with AES-256-GCM and the AAD, and compares the Swift route table against the JS one. 7731 checks.
+Walks every selectable iOS build (12.0 through 27.4, every minor and patch), asserts the resolved chain, boundary states (18.7.2 unverified, 27.3.0 experimental, 27.4 read-only), round-trips every matrix row, checks the manifest against the files on disk, verifies the Ed25519 signature, opens all 17 sealed containers with AES-256-GCM and the AAD, and compares the Swift route table against the JS one. 7732 checks.
+
+`.github/workflows/verify.yml` runs the same two commands on every push. Private repositories need Actions minutes on the account; until then the workflow has no runner and fails immediately, while `npm run verify` stays green locally.
 
 ## iOS shell
 
