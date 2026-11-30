@@ -403,13 +403,14 @@ def main() -> None:
         "packages": entries,
     }
     (PATCHES / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     (PATCHES / "manifest.js").write_text(
         "export const MANIFEST = "
         + json.dumps(manifest, ensure_ascii=False, indent=2)
         + ";\n",
         encoding="utf-8",
+        newline="\n",
     )
     total = sum(e["size"] for e in entries)
     print(f"\n{len(entries)} packages, {total:,} bytes, manifest written")

@@ -36,3 +36,13 @@ targets:
         CODE_SIGN_STYLE: Automatic
         SUPPORTS_MACCATALYST: NO
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+
+schemes:
+  XNXXLoader:
+    build:
+      targets:
+        XNXXLoader: all
+    run:
+      config: Debug
+    archive:
+      config: Release

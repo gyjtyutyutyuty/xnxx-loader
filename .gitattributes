@@ -6,3 +6,7 @@
 *.xpatch binary
 *.xsrc binary
 *.ipa binary
+public/patches/manifest.json text eol=lf
+public/patches/manifest.js text eol=lf
+public/patches/manifest.sig text eol=lf
+public/patches/manifest.pub text eol=lf
