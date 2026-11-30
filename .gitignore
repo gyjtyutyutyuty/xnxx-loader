@@ -6,3 +6,5 @@ dist/
 ios/XNXXLoader/Web/
 tools/keys/
 cloudflare/.wrangler/
+__pycache__/
+*.pyc
