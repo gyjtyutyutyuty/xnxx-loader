@@ -11,7 +11,8 @@
     "patches": "python tools/build_patches.py",
     "verify": "node tools/verify.mjs",
     "sign": "node tools/sign_manifest.mjs",
-    "feed:upload": "node cloudflare/upload.mjs --bucket xnxx-patches"
+    "feed:upload": "node cloudflare/upload.mjs --bucket xnxx-patches",
+    "patch:shader": "python tools/make_shader_patch.py"
   },
   "devDependencies": {
     "esbuild": "0.21.5",

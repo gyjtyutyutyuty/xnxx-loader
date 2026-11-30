@@ -90,6 +90,30 @@ npm run build
 
 The first command re-seals the containers and rewrites `manifest.json` / `manifest.js`; the second rebuilds `public/app.js` so the bundle picks up the new manifest. The script verifies every generated container (AAD, package ID, per-rule SHA-256) before writing the manifest.
 
+## Shader patches
+
+One shader bundle in, one `.xpatch` out, targeting the game's shader directory:
+
+```bash
+python tools/make_shader_patch.py "shaders (5).P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D" --name "HOLO NEON"
+```
+
+Defaults:
+- target `Documents/contentcache/Optional/ios/gameassetbundles/<filename>`
+- download suffixes such as ` (5)` are dropped from the target name
+- bundle `com.dts.freefiremax`, directories created down to `gameassetbundles`
+
+Options: `--as <filename>` to force the target name, `--target <path>` for a different file inside that directory, `--bundle` for FF Normal, `--preview <image>` to copy art into `public/assets/holo`, `--out <dir>`.
+
+`--add` appends the package to the manifest, re-signs it and prints the rebuild step:
+
+```bash
+python tools/make_shader_patch.py "shaders (5).P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D" --name "HOLO NEON" --preview art.png --add
+npm run build
+```
+
+A rule replaces a file, not a directory: the target is always the bundle file inside `Documents/contentcache/Optional/ios/gameassetbundles/`.
+
 ## Patch session
 
 The Arm switch is the activation path. Before a card changes state the deck fetches the `.xpatch`, compares the byte count with the manifest, computes SHA-256 with WebCrypto and only then stores the package id in `localStorage` under `xnxx.loader.active.v1`. A failed check leaves the card unarmed and shows the reason in the toast. Restore clears the set and repaints every card.
