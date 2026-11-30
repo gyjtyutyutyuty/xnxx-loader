@@ -75,7 +75,7 @@ AAD    "XNXXPATCH/v2/payload/<PACKAGE-UUID>"
 
 The payload is a binary plist with `project` (bundle IDs, directories, rules) and `replacementDigests`.
 
-All 17 packages are re-sealed from source containers under `tools/sources/`; each build assigns a fresh package UUID, the right bundle ID and a fresh content key. The eight FF Normal packages carry `com.dts.freefireth`, the four MAX antenna and five hologram packages carry `com.dts.freefiremax`. The hologram payload replaces
+All 17 packages are re-sealed from source containers under `tools/sources/`; each build assigns a fresh package UUID, the right bundle ID and a fresh content key. The eight FF Normal antenna packages and the five hologram packages carry `com.dts.freefireth`; the four MAX antenna packages carry `com.dts.freefiremax`. Set `HOLO_BUNDLE=com.dts.freefiremax` before `npm run patches` to build the hologram set for MAX instead. The hologram payload replaces
 
 ```
 Documents/contentcache/Optional/ios/gameassetbundles/shaders.P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D
@@ -101,9 +101,9 @@ python tools/make_shader_patch.py "shaders (5).P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D"
 Defaults:
 - target `Documents/contentcache/Optional/ios/gameassetbundles/<filename>`
 - download suffixes such as ` (5)` are dropped from the target name
-- bundle `com.dts.freefiremax`, directories created down to `gameassetbundles`
+- bundle `com.dts.freefireth`, directories created down to `gameassetbundles`
 
-Options: `--as <filename>` to force the target name, `--target <path>` for a different file inside that directory, `--bundle` for FF Normal, `--preview <image>` to copy art into `public/assets/holo`, `--out <dir>`.
+Options: `--as <filename>` to force the target name, `--target <path>` for a different file inside that directory, `--bundle com.dts.freefiremax` for the MAX app, `--preview <image>` to copy art into `public/assets/holo`, `--out <dir>`.
 
 `--add` appends the package to the manifest, re-signs it and prints the rebuild step:
 
@@ -128,7 +128,7 @@ All of it is guarded: `prefers-reduced-motion` kills the animations, and coarse 
 
 ## Two feeds
 
-The library holds two independent scrolling feeds, one per game: `FF MAX` (4 antenna + 5 hologram) and `FF NORMAL` (4 originals + 4 fix exports). Each feed has its own count, scroll position and fade edge. Cards are rendered per scope, so a package never appears in the wrong lane.
+The library holds two independent scrolling feeds, one per game: `FF MAX` (4 antenna) and `FF NORMAL` (8 antenna + 5 hologram). Each feed has its own count, scroll position and fade edge. Cards are rendered per scope, so a package never appears in the wrong lane.
 
 ## Remote feed
 

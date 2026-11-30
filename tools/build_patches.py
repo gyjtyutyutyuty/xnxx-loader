@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Build the patch library served by the XNXX Loader deck.
 
 Sources:
@@ -45,6 +45,7 @@ MAGIC = b"XNXXPATCH\x00"
 SCHEMA = 2
 BUNDLE_ID = "com.dts.freefiremax"
 NORMAL_BUNDLE = "com.dts.freefireth"
+HOLO_BUNDLE = os.environ.get("HOLO_BUNDLE", NORMAL_BUNDLE)
 MAX_SRC = ROOT / "tools" / "sources" / "max"
 NORMAL_SRC = ROOT / "tools" / "sources" / "normal"
 NORMAL_DIRS = ["Documents", "Documents/contentcache"]
@@ -344,15 +345,15 @@ def build_holos() -> list[dict]:
             "name": holo["name"],
             "createdAt": iso_now(),
             "updatedAt": iso_now(),
-            "bundleIdentifiers": [BUNDLE_ID],
+            "bundleIdentifiers": [HOLO_BUNDLE],
             "directories": [
-                {"id": str(uuid.uuid4()).upper(), "bundleID": BUNDLE_ID, "relativePath": p}
+                {"id": str(uuid.uuid4()).upper(), "bundleID": HOLO_BUNDLE, "relativePath": p}
                 for p in HOLO_DIRS
             ],
             "rules": [
                 {
                     "id": rule_id,
-                    "bundleID": BUNDLE_ID,
+                    "bundleID": HOLO_BUNDLE,
                     "relativePath": SHADER_TARGET,
                     "replacementFilename": SHADER_TARGET.rsplit("/", 1)[-1],
                     "replacementData": bundle,
@@ -368,7 +369,7 @@ def build_holos() -> list[dict]:
                 "id": holo["slug"],
                 "collection": "HOLO · FF MAX",
                 "name": holo["name"],
-                "scope": "FF MAX",
+                "scope": "FF NORMAL" if HOLO_BUNDLE == NORMAL_BUNDLE else "FF MAX",
                 "file": target.name,
                 "size": target.stat().st_size,
                 "sha256": sha256(blob),

@@ -1,5 +1,5 @@
 export const MANIFEST = {
-  "generated": "2026-11-28",
+  "generated": "2026-11-30",
   "format": "XNXXPATCH",
   "schema": 2,
   "game": "Free Fire",
@@ -20,7 +20,7 @@ export const MANIFEST = {
       "scope": "FF MAX",
       "file": "ffmx-pecho-antena.xpatch",
       "size": 47800,
-      "sha256": "be7a0b5e978948f866472b0a38f95558a3f45af29eb0240378da552a97b45808",
+      "sha256": "d86fe40c5c1daa601a633c8e258a39ef305956c0636e4bb141feff8f2bf5511f",
       "targets": [
         "Personaje"
       ],
@@ -31,7 +31,7 @@ export const MANIFEST = {
       "notes": "Contenedor re-sellado. Payload, AAD y digest por regla verificados.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "71AA814E-41F5-46E0-B51D-750784C3C7E9"
+      "packageID": "838CA2E7-2D32-4196-BAAB-AE5320CCF5D1"
     },
     {
       "id": "ffmx-head-antena",
@@ -40,7 +40,7 @@ export const MANIFEST = {
       "scope": "FF MAX",
       "file": "ffmx-head-antena.xpatch",
       "size": 47799,
-      "sha256": "6643eda98b25a97995b86f876d297c312dccb833cb82fd7d21ec9066542d1fff",
+      "sha256": "2345a0d3ee638b4073d133544bb2c3708ce465ebc9b4a87ee65469af62b8a898",
       "targets": [
         "Personaje"
       ],
@@ -51,7 +51,7 @@ export const MANIFEST = {
       "notes": "Contenedor re-sellado. Payload, AAD y digest por regla verificados.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "42E52465-F0EC-4E38-85BF-91423B3B608C"
+      "packageID": "72FE0F31-DFAB-4C6D-A2DB-F85142008C81"
     },
     {
       "id": "ffmx-drag-antena",
@@ -60,7 +60,7 @@ export const MANIFEST = {
       "scope": "FF MAX",
       "file": "ffmx-drag-antena.xpatch",
       "size": 47799,
-      "sha256": "3b054ae67bd041b2b71fffd02122ebec135e38ec780621a0c2d129a0cf855bda",
+      "sha256": "a45a2a2f3c791afb27e1d2cd1b9927b44ea57c41c4968899d63fd0deede677b1",
       "targets": [
         "Personaje"
       ],
@@ -71,7 +71,7 @@ export const MANIFEST = {
       "notes": "Contenedor re-sellado. Payload, AAD y digest por regla verificados.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "342B86C6-6748-488F-A7AC-82CE00CBE0B6"
+      "packageID": "645BEDDD-B527-4177-BE44-A4260A2B1DB9"
     },
     {
       "id": "ffmx-neck-antena",
@@ -80,7 +80,7 @@ export const MANIFEST = {
       "scope": "FF MAX",
       "file": "ffmx-neck-antena.xpatch",
       "size": 47799,
-      "sha256": "5b24df1a77ca61c4654ac8319907771d183b8d9d893d6ec5d3113bb000513ef4",
+      "sha256": "25972d4d7f2ef7b67152e6963a0e41a07cfb63c45bcd536b3564b26a1c4722ea",
       "targets": [
         "Personaje"
       ],
@@ -91,7 +91,7 @@ export const MANIFEST = {
       "notes": "Contenedor re-sellado. Payload, AAD y digest por regla verificados.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "B5D849C5-BB42-4CE3-86BD-DAD0C1CD34CB"
+      "packageID": "64476607-5AD9-422D-AB2E-BB40EA1396B7"
     },
     {
       "id": "ffn-pecho",
@@ -100,7 +100,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-pecho.xpatch",
       "size": 47205,
-      "sha256": "8346780a5540dd80c9252c003d607f9d6f6588db88365812900afa745cf7c2ea",
+      "sha256": "0aa6c17807e7bd7c95c6d8f5eb593c66cd9dc707a96b4f8b9a7ed5b5333cf3f3",
       "targets": [
         "Personaje"
       ],
@@ -112,7 +112,7 @@ export const MANIFEST = {
       "notes": "Set normal. Reemplaza el assetindexer de contentcache.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "D5C1911C-0A90-4A6A-B80A-A2D8692DCCD3"
+      "packageID": "63F5850E-1F9A-4A2F-A5B9-1CF768F6162B"
     },
     {
       "id": "ffn-cuello",
@@ -121,7 +121,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-cuello.xpatch",
       "size": 47206,
-      "sha256": "7a7c8b84d12b52a5417a0520ac57fe114784044b09363e744b2512e35d945836",
+      "sha256": "458c5250d0cde9212cca921f4715ed4a19622dd34a1cd9c1af17c1d44fd1a976",
       "targets": [
         "Personaje"
       ],
@@ -133,7 +133,7 @@ export const MANIFEST = {
       "notes": "Set normal. Reemplaza el assetindexer de contentcache.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "1841B756-5A32-482F-B11B-C16C5163AF58"
+      "packageID": "3E0BDA9C-F39A-4912-A6E6-F7CB69F727E0"
     },
     {
       "id": "ffn-drag",
@@ -142,7 +142,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-drag.xpatch",
       "size": 47204,
-      "sha256": "f51350e7d4d245f0a89a60e220d004ed6e7a0355a95a7a0d7c424c472c81bbde",
+      "sha256": "dafb7c854191a633c76421e5c9aa4696e49019a16079b51940a79089b340dd36",
       "targets": [
         "Personaje"
       ],
@@ -154,7 +154,7 @@ export const MANIFEST = {
       "notes": "Set normal. Reemplaza el assetindexer de contentcache.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "7A0344D2-6EF5-4AEC-BCBE-882F6DC3F2AA"
+      "packageID": "5615BCCA-37B9-4BE9-BF21-599272F7CEF4"
     },
     {
       "id": "ffn-balas",
@@ -163,7 +163,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-balas.xpatch",
       "size": 47226,
-      "sha256": "4757447ef8791e98c9e4af4502f4dd7aa623b62b27e5c6fe92d62730fb89a99f",
+      "sha256": "e60f0cceb9fc3bdc9d853e020e9da51adf17a2b40a883d7620dc0c3bbff643dc",
       "targets": [
         "Personaje"
       ],
@@ -175,7 +175,7 @@ export const MANIFEST = {
       "notes": "Set normal. Reemplaza el assetindexer de contentcache.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "87CBD992-8DDC-427E-8FFF-A31C9E3C2702"
+      "packageID": "D162190E-BB57-4094-8034-E39A098944C6"
     },
     {
       "id": "ffn-pecho-fix",
@@ -184,7 +184,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-pecho-fix.xpatch",
       "size": 47209,
-      "sha256": "ade2555fc6d2b430df0adc0e4c1265effa79a29334a5253ab1c2340ac20c3b01",
+      "sha256": "d65ad2e8c487b9b3a63d381425c06fa39f9eb8a588c5a50b4405262422fb6836",
       "targets": [
         "Personaje"
       ],
@@ -197,7 +197,7 @@ export const MANIFEST = {
       "notes": "Versión fix del set normal. Re-sellada con ID propio.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "A9FAA4D2-FB3F-4C4E-A407-59C22F2BF1D9"
+      "packageID": "A58C65AD-955F-486A-9F0B-F5B5F306392A"
     },
     {
       "id": "ffn-cuello-fix",
@@ -206,7 +206,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-cuello-fix.xpatch",
       "size": 47210,
-      "sha256": "589b685b3f8f6f4abc8b87d7b0dae5574619564c6d949420a690811d4fb2cfe7",
+      "sha256": "15b3c93c2e616259c166a1ebfb400c670546fc582c79191e851ca704f219450e",
       "targets": [
         "Personaje"
       ],
@@ -219,7 +219,7 @@ export const MANIFEST = {
       "notes": "Versión fix del set normal. Re-sellada con ID propio.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "A4C6A222-668F-4178-8D15-284CDC36F222"
+      "packageID": "3DDED6D9-0988-462D-B9D2-F6A926424E33"
     },
     {
       "id": "ffn-drag-fix",
@@ -228,7 +228,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-drag-fix.xpatch",
       "size": 47208,
-      "sha256": "4082128359a1fa106922107a576692e115f5e38fe36ff071f1d3c6ada3013903",
+      "sha256": "0ef71d090da8a8045ea854a9566024a22b4482ab5e7882180753a31fcbe2f504",
       "targets": [
         "Personaje"
       ],
@@ -241,7 +241,7 @@ export const MANIFEST = {
       "notes": "Versión fix del set normal. Re-sellada con ID propio.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "CDDCF93D-727B-440C-ADF1-D78400AE8509"
+      "packageID": "E7916A63-B205-4E36-B4F8-817CABEF9F30"
     },
     {
       "id": "ffn-balas-fix",
@@ -250,7 +250,7 @@ export const MANIFEST = {
       "scope": "FF NORMAL",
       "file": "ffn-balas-fix.xpatch",
       "size": 47209,
-      "sha256": "eea2715f46f874d70c2a216f52ee734f77879ec8149c5d38c0ae3b0aa4f54d15",
+      "sha256": "fce2b61ca0f59a2a1eee73669920aa337e0a4157b1101889365b288d91df5f81",
       "targets": [
         "Personaje"
       ],
@@ -263,16 +263,16 @@ export const MANIFEST = {
       "notes": "Versión fix del set normal. Re-sellada con ID propio.",
       "keyMode": "embedded",
       "preview": null,
-      "packageID": "AEFFA7E6-993F-4FAB-B6FC-7461058A7193"
+      "packageID": "90557605-0BA6-442C-971D-F76C88D5F0F6"
     },
     {
       "id": "holo-calavera",
       "collection": "HOLO · FF MAX",
       "name": "HOLO CALAVERA",
-      "scope": "FF MAX",
+      "scope": "FF NORMAL",
       "file": "holo-calavera.xpatch",
-      "size": 1487826,
-      "sha256": "75486465259ad3e8b3f3fc7e1148da29e96c617951b41509f33a0cd8cb859de1",
+      "size": 1487825,
+      "sha256": "df5f9486d221a1f80e7fd289f1c93858c37b8c43dd90418614e96f4f15a5f0ad",
       "targets": [
         "Arma"
       ],
@@ -284,16 +284,16 @@ export const MANIFEST = {
       "notes": "Rifle de calaveras. Reemplaza el bundle de shaders Optional.",
       "keyMode": "embedded",
       "preview": "assets/holo/holo-calavera.png",
-      "packageID": "AD94F617-83F7-48F2-8264-4CFB20299212"
+      "packageID": "719F22C8-890D-48B5-B59D-A414A4013CD1"
     },
     {
       "id": "holo-fuego",
       "collection": "HOLO · FF MAX",
       "name": "HOLO FUEGO",
-      "scope": "FF MAX",
+      "scope": "FF NORMAL",
       "file": "holo-fuego.xpatch",
-      "size": 1487823,
-      "sha256": "e715094f50a746e1fa49657fb73cd5a2f1518140333a69a5f9a48f6dac4b6adb",
+      "size": 1487822,
+      "sha256": "2d05b7d8a8ce56dfdc80947937241c3ded748f7348f8590dc1c3d81bcdd0a718",
       "targets": [
         "Arma"
       ],
@@ -305,16 +305,16 @@ export const MANIFEST = {
       "notes": "Dragón dorado. Reemplaza el bundle de shaders Optional.",
       "keyMode": "embedded",
       "preview": "assets/holo/holo-fuego.png",
-      "packageID": "C5650E85-5CA5-410F-A540-195BBFFEA4FC"
+      "packageID": "1DAF697F-E8A1-479E-82F3-408CC39573BA"
     },
     {
       "id": "holo-halowen",
       "collection": "HOLO · FF MAX",
       "name": "HOLO HALOWEN",
-      "scope": "FF MAX",
+      "scope": "FF NORMAL",
       "file": "holo-halowen.xpatch",
-      "size": 1487825,
-      "sha256": "52c15fd083c8ffd103cfcc2f3463ea665fc7bb60f36c7ead42ff486acc05c386",
+      "size": 1487824,
+      "sha256": "e392c86146415e950972d64628c7819f90b768a5486c0d6f6fb588c26c49feac",
       "targets": [
         "Arma"
       ],
@@ -326,16 +326,16 @@ export const MANIFEST = {
       "notes": "Calabazas de Halloween. Reemplaza el bundle de shaders Optional.",
       "keyMode": "embedded",
       "preview": "assets/holo/holo-halowen.png",
-      "packageID": "6A631704-ACBB-4547-AACC-5432FA9515A9"
+      "packageID": "1BC6DCE2-C8FF-4EE9-A76D-3DF4008A3BBB"
     },
     {
       "id": "holo-sangre",
       "collection": "HOLO · FF MAX",
       "name": "HOLO SANGRE",
-      "scope": "FF MAX",
+      "scope": "FF NORMAL",
       "file": "holo-sangre.xpatch",
-      "size": 1487824,
-      "sha256": "15dbe50983210597cb68f264b1bc2a680bb5e955031c6c6f88b9bff4a04d4a74",
+      "size": 1487823,
+      "sha256": "41b503627a87a8841922b12515352402a268ac54f8fcc2fd47c9d79f501db4db",
       "targets": [
         "Arma"
       ],
@@ -347,16 +347,16 @@ export const MANIFEST = {
       "notes": "Set sangre. Reemplaza el bundle de shaders Optional.",
       "keyMode": "embedded",
       "preview": "assets/holo/holo-sangre.jpg",
-      "packageID": "33516157-F0A6-455A-8B8D-4C4AC416FF2F"
+      "packageID": "D8653A85-2723-444F-8965-E9F8ED36DB80"
     },
     {
       "id": "holo-verde",
       "collection": "HOLO · FF MAX",
       "name": "HOLO VERDE",
-      "scope": "FF MAX",
+      "scope": "FF NORMAL",
       "file": "holo-verde.xpatch",
-      "size": 1487823,
-      "sha256": "90b6248df38dcd81a67a09d7b61a0706145b1e4b9891689ae1d4373541cb4081",
+      "size": 1487822,
+      "sha256": "157456bee44eb381e0a140583bc330d859d4529edbd9965bc90a50c10ad1c57f",
       "targets": [
         "Arma"
       ],
@@ -368,7 +368,7 @@ export const MANIFEST = {
       "notes": "Hielo y neón. Reemplaza el bundle de shaders Optional.",
       "keyMode": "embedded",
       "preview": "assets/holo/holo-verde.png",
-      "packageID": "3D4536AF-235A-41F2-887A-0850C1C853AC"
+      "packageID": "043D8909-EEA9-4D4B-8C73-4AAB8D06036C"
     }
   ]
 };

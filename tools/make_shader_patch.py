@@ -115,7 +115,7 @@ def main() -> None:
     parser.add_argument("--slug", help="file id, default: slug of the name")
     parser.add_argument("--target", default="", help=f"file path or directory; default {TARGET_ROOT}<name>")
     parser.add_argument("--as", dest="as_name", help="target filename, overrides the source name")
-    parser.add_argument("--bundle", default=bp.BUNDLE_ID, help=f"bundle id, default {bp.BUNDLE_ID}")
+    parser.add_argument("--bundle", default=bp.NORMAL_BUNDLE, help=f"bundle id, default {bp.NORMAL_BUNDLE}")
     parser.add_argument("--out", default=str(bp.PATCHES), help="output directory")
     parser.add_argument("--preview", help="preview image to copy into public/assets/holo")
     parser.add_argument("--add", action="store_true", help="append to manifest and re-sign")
@@ -151,7 +151,7 @@ def main() -> None:
         "id": slug,
         "collection": "HOLO · FF MAX",
         "name": name,
-        "scope": "FF MAX" if args.bundle == bp.BUNDLE_ID else "FF NORMAL",
+        "scope": "FF NORMAL" if args.bundle == bp.NORMAL_BUNDLE else "FF MAX",
         "file": target_path.name,
         "size": target_path.stat().st_size,
         "sha256": bp.sha256(blob),

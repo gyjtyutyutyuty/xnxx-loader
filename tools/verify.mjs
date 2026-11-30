@@ -146,8 +146,8 @@ for (const pkg of packages) {
   }
 }
 
-equal(scopeCount["FF MAX"], 9, "FF MAX count");
-equal(scopeCount["FF NORMAL"], 8, "FF NORMAL count");
+equal(scopeCount["FF MAX"], 4, "FF MAX count");
+equal(scopeCount["FF NORMAL"], 13, "FF NORMAL count");
 check(Array.isArray(manifest.games) && manifest.games.length === 2, "manifest games");
 equal(manifest.schema, 2, "manifest schema");
 

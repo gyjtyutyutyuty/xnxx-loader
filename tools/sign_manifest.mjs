@@ -52,12 +52,13 @@ writeFileSync(SIG, signature + "\n");
 writeFileSync(PUB, publicB64 + "\n");
 
 const html = readFileSync(INDEX, "utf8");
-const next = html.replace(
-  /(<meta name="xnxx-feed-key" content=")[^"]*(")/,
-  `$1${publicB64}$2`
-);
-if (next !== html) writeFileSync(INDEX, next);
-else console.warn("warning: xnxx-feed-key meta tag not found in index.html");
+const keyPattern = /(<meta name="xnxx-feed-key" content=")[^"]*(")/;
+if (!keyPattern.test(html)) {
+  console.warn("warning: xnxx-feed-key meta tag not found in index.html");
+} else {
+  const next = html.replace(keyPattern, `$1${publicB64}$2`);
+  if (next !== html) writeFileSync(INDEX, next);
+}
 
 console.log(`signed   ${path.relative(ROOT, MANIFEST)} (${manifestBytes.length} bytes)`);
 console.log(`public   ${publicB64}`);
