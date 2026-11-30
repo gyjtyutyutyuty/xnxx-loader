@@ -119,12 +119,23 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
             return
         }
 
-        let response = URLResponse(
+        // WebKit ignores URLResponse.mimeType on custom schemes and falls back to
+        // text/plain, which renders the deck as source. Only an HTTPURLResponse
+        // with an explicit Content-Type header is honoured.
+        let mime = Self.mime[file.pathExtension.lowercased()] ?? "application/octet-stream"
+        guard let response = HTTPURLResponse(
             url: url,
-            mimeType: Self.mime[file.pathExtension.lowercased()] ?? "application/octet-stream",
-            expectedContentLength: data.count,
-            textEncodingName: nil
-        )
+            statusCode: 200,
+            httpVersion: "HTTP/1.1",
+            headerFields: [
+                "Content-Type": mime,
+                "Content-Length": String(data.count),
+                "Cache-Control": "no-store",
+            ]
+        ) else {
+            task.didFailWithError(URLError(.cannotParseResponse))
+            return
+        }
         task.didReceive(response)
         task.didReceive(data)
         task.didFinish()
