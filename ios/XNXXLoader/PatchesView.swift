@@ -122,7 +122,7 @@ struct PatchesView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("\(store.packages.count) sealed · \(store.maxCount) MAX · \(store.normalCount) NORMAL · \(store.holoCount) holo")
+                    Text("\(store.packages.count) sealed · \(store.maxCount) MAX · \(store.normalCount) NORMAL (\(store.holoCount) holo)")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(DeckTheme.muted)
                         .lineLimit(1)

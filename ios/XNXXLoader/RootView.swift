@@ -82,9 +82,7 @@ struct RootView: View {
         .animation(.easeOut(duration: 0.22), value: toast.message)
         .task {
             store.load()
-            if store.loadError == nil {
-                session.prune(known: Set(store.packages.map(\.id)))
-            }
+            session.reconcile()
 
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "resetSession") {
@@ -97,7 +95,7 @@ struct RootView: View {
                store.signature.isVerified,
                let first = store.packages.first,
                !session.isActive(first) {
-                _ = try? session.activate(first, signature: store.signature)
+                try? session.activate(first)
             }
             #endif
         }
@@ -139,7 +137,7 @@ struct AppHeader: View {
             .overlay(Capsule().strokeBorder(DeckTheme.line, lineWidth: 1))
 
             HStack(spacing: 6) {
-                StatusDot(color: store.signature.isVerified ? DeckTheme.green : DeckTheme.amber)
+                StatusDot(color: store.signature.tint)
                 Text("iOS \(UIDevice.current.systemVersion)")
                     .font(.system(size: 10, weight: .bold))
                     .lineLimit(1)

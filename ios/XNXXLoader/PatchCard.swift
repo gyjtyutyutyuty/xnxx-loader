@@ -160,7 +160,7 @@ struct PatchCard: View {
 
         DispatchQueue.main.async {
             do {
-                try session.activate(package, signature: store.signature)
+                try session.activate(package)
                 Haptics.success()
                 toast.show("\(package.name) staged in session · sha ok")
             } catch {

@@ -1,5 +1,4 @@
 import Combine
-import CryptoKit
 import Foundation
 
 /// Validates a package against the manifest before it enters the session.
@@ -8,12 +7,12 @@ import Foundation
 final class PatchSession: ObservableObject {
     @Published private(set) var active: Set<String> = []
 
-    private let storageKey = "xnxx.loader.active.v1"
+    static let storageKey = "xnxx.loader.active.v1"
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        active = Set(defaults.stringArray(forKey: storageKey) ?? [])
+        active = Set(defaults.stringArray(forKey: Self.storageKey) ?? [])
     }
 
     func isActive(_ package: PatchPackage) -> Bool {
@@ -28,35 +27,30 @@ final class PatchSession: ObservableObject {
         activePackages(in: packages).reduce(0) { $0 + $1.size }
     }
 
-    /// Verifies the package bytes against the manifest before staging it.
+    /// Verifies the bundled manifest and the package bytes before staging.
     /// Throws on a missing file, a size mismatch or a digest mismatch.
-    @discardableResult
-    func activate(
-        _ package: PatchPackage,
-        signature: ManifestSignature,
-        bundle: Bundle = .main
-    ) throws -> Bool {
+    /// The caller cannot supply a trusted signature: the session reads and
+    /// verifies `manifest.sig` against `manifest.pub` itself.
+    func activate(_ package: PatchPackage, bundle: Bundle = .main) throws {
+        let signature = PatchLibrary.verifySignature(bundle: bundle)
         guard signature.isVerified else {
             throw PatchLibraryError.untrustedManifest(signature.detail)
         }
-        guard let url = PatchLibrary.url(for: package, bundle: bundle) else {
-            throw PatchLibraryError.packageMissing(package.file)
-        }
-        let data = try Data(contentsOf: url, options: .mappedIfSafe)
-        guard data.count == package.size else {
+
+        let manifest = try PatchLibrary.load(bundle: bundle)
+        guard let canonical = manifest.packages.first(where: { $0.id == package.id }),
+              canonical.file == package.file,
+              canonical.size == package.size,
+              canonical.sha256 == package.sha256
+        else {
             throw PatchLibraryError.verificationFailed(
-                "size \(data.count) ≠ \(package.size)"
+                "\(package.id) does not match the signed manifest"
             )
         }
-        let digest = SHA256.hash(data: data)
-            .map { String(format: "%02x", Int($0)) }
-            .joined()
-        guard digest == package.sha256 else {
-            throw PatchLibraryError.verificationFailed("sha256 mismatch")
-        }
-        active.insert(package.id)
+
+        try PatchLibrary.verifyPackage(canonical, bundle: bundle)
+        active.insert(canonical.id)
         persist()
-        return true
     }
 
     func restore(_ package: PatchPackage) {
@@ -70,15 +64,29 @@ final class PatchSession: ObservableObject {
         persist()
     }
 
-    /// Drops persisted IDs that are no longer in the bundled manifest.
-    func prune(known: Set<String>) {
-        let filtered = active.intersection(known)
-        guard filtered != active else { return }
-        active = filtered
+    /// Re-checks every persisted id against the currently signed manifest and
+    /// package bytes. A package removed or replaced by an app update is dropped
+    /// instead of being reported as staged. A missing or untrusted manifest
+    /// leaves the persisted set untouched, so a transient load failure does not
+    /// wipe the session.
+    func reconcile(bundle: Bundle = .main) {
+        guard !active.isEmpty else { return }
+        guard PatchLibrary.verifySignature(bundle: bundle).isVerified else { return }
+        guard let manifest = try? PatchLibrary.load(bundle: bundle) else { return }
+
+        let canonical = manifest.packages.reduce(into: [String: PatchPackage]()) {
+            $0[$1.id] = $1
+        }
+        let verified = Set(active.filter { id in
+            guard let package = canonical[id] else { return false }
+            return (try? PatchLibrary.verifyPackage(package, bundle: bundle)) != nil
+        })
+        guard verified != active else { return }
+        active = verified
         persist()
     }
 
     private func persist() {
-        defaults.set(active.sorted(), forKey: storageKey)
+        defaults.set(active.sorted(), forKey: Self.storageKey)
     }
 }

@@ -26,7 +26,7 @@ Set a development team in **Signing & Capabilities**, pick an iOS 16.0+ device o
 | Device | Device name, model identifier, iOS build, screen, CPU/RAM/storage, thermal, battery, manifest signature, preflight |
 | Routes | All six sandbox chains, current route highlighted, status legend |
 
-Staging a package reads it from the bundle, compares its byte count with the manifest, computes SHA-256 with CryptoKit and only then adds its ID to the session. The session is persisted in `UserDefaults` under `xnxx.loader.active.v1`. Restore removes one package; Restore all clears the set. The manifest itself is verified with the bundled Ed25519 key (`manifest.pub` over `manifest.json`).
+Staging a package reads it from the bundle, compares its byte count with the manifest, computes SHA-256 with CryptoKit and only then adds its ID to the session. The session itself verifies the bundled Ed25519 manifest (`manifest.pub` over `manifest.json`) before every stage, so a caller cannot supply a trusted signature. The set is persisted in `UserDefaults` under `xnxx.loader.active.v1`; at launch every persisted ID is re-checked against the current signed manifest and package bytes, and a package removed or replaced by an app update is dropped. Restore removes one package; Restore all clears the set.
 
 ## Files
 
@@ -45,10 +45,10 @@ Staging a package reads it from the bundle, compares its byte count with the man
 | `XNXXLoader/Components.swift` | Shared panels, pills, thumbnails and route cards |
 | `XNXXLoader/DeviceInfo.swift` | `UIDevice`, screen, hardware, storage and app metadata |
 | `XNXXLoader/PatchLibrary.swift` | Native manifest decode, package/preview URLs, signature check |
-| `XNXXLoader/PatchSession.swift` | Size + SHA-256 verification, stage/restore state in `UserDefaults` |
-| `XNXXLoader/SelfTest.swift` | DEBUG-only runtime stage/restore, persistence and rejection checks used by CI |
+| `XNXXLoader/PatchSession.swift` | Manifest trust, size + SHA-256 verification, launch revalidation, stage/restore state in `UserDefaults` |
+| `XNXXLoader/SelfTest.swift` | DEBUG-only runtime stage/restore, persistence, launch revalidation, manifest-tamper and route-boundary checks used by CI |
 | `XNXXLoaderUITests/DeckUITests.swift` | XCUITest stage/restore and four-tab navigation |
-| `XNXXLoader/ExploitCompatibility.swift` | iOS 12 → 27.3 route table, mirrors `public/src/compat.js` |
+| `XNXXLoader/ExploitCompatibility.swift` | iOS 12 → 27.4+ route table, mirrors `public/src/compat.js` |
 | `XNXXLoader/SandboxAccess.swift` | `SandboxAccess` protocol, fail-closed `NullSandboxAccess`, preflight text |
 | `XNXXLoader/Info.plist` | Bundle metadata, dark interface, landscape + portrait, no ATS exceptions |
 
@@ -71,4 +71,4 @@ The native resolver returns the same six routes as the web deck:
 - `Resources/patches` and `Resources/assets` are folder references in `project.yml`; keep them so `Bundle.resourceURL/patches/...` and `assets/holo/...` resolve.
 - `ITSAppUsesNonExemptEncryption` is `false`; the app makes no network calls and reads only bundled resources.
 - Staging a package holds it in the app session. The app does not write to a game container; that is a separate signed capability behind `SandboxAccess`.
-- CI builds the device IPA, runs the XCUITest stage/restore and tab flow, runs the runtime self-test (including persistence and rejection paths), asserts the IPA has no web tree or WebKit symbols, and captures screenshots of all four tabs.
+- CI builds the device IPA, runs the XCUITest stage/restore and tab flow, runs the runtime self-test (persistence, launch revalidation, manifest tampering, package bytes and route boundaries), asserts the IPA has no web tree or WebKit symbols, and captures screenshots of all four tabs.

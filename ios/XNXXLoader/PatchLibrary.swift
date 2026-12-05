@@ -78,17 +78,35 @@ enum PatchLibrary {
         do {
             let manifest = try Data(contentsOf: manifestURL)
             let signatureText = try String(contentsOf: signatureURL, encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
             let publicKeyText = try String(contentsOf: publicKeyURL, encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            return verify(
+                manifest: manifest,
+                signatureText: signatureText,
+                publicKeyText: publicKeyText
+            )
+        } catch {
+            return .invalid(error.localizedDescription)
+        }
+    }
 
-            guard let signature = Data(base64Encoded: signatureText, options: .ignoreUnknownCharacters) else {
-                return .invalid("signature is not base64")
-            }
-            guard let publicKey = Data(base64Encoded: publicKeyText, options: .ignoreUnknownCharacters) else {
-                return .invalid("public key is not base64")
-            }
+    /// Pure Ed25519 check over the exact manifest bytes. Exposed so the runtime
+    /// self-test can prove that altered manifest bytes are rejected.
+    static func verify(
+        manifest: Data,
+        signatureText: String,
+        publicKeyText: String
+    ) -> ManifestSignature {
+        let signatureText = signatureText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let publicKeyText = publicKeyText.trimmingCharacters(in: .whitespacesAndNewlines)
 
+        guard let signature = Data(base64Encoded: signatureText, options: .ignoreUnknownCharacters) else {
+            return .invalid("signature is not base64")
+        }
+        guard let publicKey = Data(base64Encoded: publicKeyText, options: .ignoreUnknownCharacters) else {
+            return .invalid("public key is not base64")
+        }
+
+        do {
             let key = try Curve25519.Signing.PublicKey(rawRepresentation: publicKey)
             guard key.isValidSignature(signature, for: manifest) else {
                 return .invalid("Ed25519 check failed")
@@ -96,6 +114,26 @@ enum PatchLibrary {
             return .verified
         } catch {
             return .invalid(error.localizedDescription)
+        }
+    }
+
+    /// Checks one package file against its manifest size and SHA-256.
+    /// Throws on a missing file, a size mismatch or a digest mismatch.
+    static func verifyPackage(_ package: PatchPackage, bundle: Bundle = .main) throws {
+        guard let url = url(for: package, bundle: bundle) else {
+            throw PatchLibraryError.packageMissing(package.file)
+        }
+        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        guard data.count == package.size else {
+            throw PatchLibraryError.verificationFailed(
+                "size \(data.count) ≠ \(package.size)"
+            )
+        }
+        let digest = SHA256.hash(data: data)
+            .map { String(format: "%02x", Int($0)) }
+            .joined()
+        guard digest == package.sha256 else {
+            throw PatchLibraryError.verificationFailed("sha256 mismatch")
         }
     }
 

@@ -88,6 +88,9 @@ jobs:
           assert report.get("ok") is True, report
           assert report.get("packages") == 17, report
           assert report.get("verified") == 17, report
+          assert report.get("signature") == "signed", report
+          assert report.get("restored") is True, report
+          assert report.get("routeChecks") == 11, report
           print("self-test ok:", report)
           PY
           xcrun simctl io "$UDID" screenshot out/tab-patches.png
