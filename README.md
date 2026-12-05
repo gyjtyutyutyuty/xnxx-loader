@@ -1,6 +1,6 @@
 # XNXX LOADER
 
-iOS patch deck. Rotating Heidi GLB, three photo backdrops, a sandbox route for every build from iOS 12 to 27.3, and seventeen sealed `XNXXPATCH` packages for Free Fire MAX and Free Fire Normal.
+Native iOS patch deck and matching web deck. The iOS app is SwiftUI with **Patches**, **Session**, **Device** and **Routes** tabs. The browser deck keeps the rotating Heidi GLB, three photo backdrops, a sandbox route for every build from iOS 12 to 27.3, and seventeen sealed `XNXXPATCH` packages for Free Fire MAX and Free Fire Normal.
 
 ![Desktop](docs/preview-desktop.png)
 ![Mobile](docs/preview-mobile.png)
@@ -40,7 +40,7 @@ npm run dev        # builds public/app.js, serves http://localhost:5173
 | `cloudflare/` | Worker feed + R2 upload script |
 | `tools/build_web.mjs` | esbuild bundle step |
 | `tools/serve.mjs` | Static server |
-| `ios/` | WKWebView shell + Swift compatibility resolver |
+| `ios/` | Native SwiftUI app: Patches, Session, Device, Routes |
 
 ## Sandbox routes
 
@@ -162,24 +162,20 @@ Walks every selectable iOS build (12.0 through 27.4, every minor and patch), ass
 
 `.github/workflows/verify.yml` runs the same two commands on every push. Private repositories need Actions minutes on the account; until then the workflow has no runner and fails immediately, while `npm run verify` stays green locally.
 
-## iOS shell
+## iOS app
 
-`ios/` is an XcodeGen project. It loads the same `public/` tree from the app bundle in a `WKWebView` and exposes the route table in Swift.
+`ios/` is an XcodeGen project. The target is native SwiftUI, not a WebView: four tabs (`Patches`, `Session`, `Device`, `Routes`), a patch library decoded from the bundled manifest, a CryptoKit-verified stage/restore session, device information and the route matrix. No `public/app.js`, `Heidi.glb` or photo backdrop is copied into the app.
 
 ```bash
+bash ios/stage-resources.sh
 cd ios
 xcodegen generate
 open XNXXLoader.xcodeproj
 ```
 
-Copy the web tree before building:
+`stage-resources.sh` copies `public/patches/` and the hologram previews into `ios/XNXXLoader/Resources/` (generated, gitignored). Staging a package verifies its byte count and SHA-256 against the manifest before it enters the session; the session reads and verifies the bundled Ed25519 manifest itself, and re-checks every persisted id against the current signed manifest and bytes at launch. Restore removes a package. The app is iOS 16.0+.
 
-```bash
-rm -rf ios/XNXXLoader/Web
-cp -R public ios/XNXXLoader/Web
-```
-
-The shell is iOS 16.0+. It reads the model from the bundle. Patches come from the bundle unless a feed origin is set in `index.html`; when one is set, the WebView fetches it over https under the same signature and SHA-256 checks as the browser.
+`SandboxRouter` still returns a fail-closed `NullSandboxAccess`: the app reports the selected route and the container it would need, but never claims a write. The writer is a separate signed capability. CI runs an XCUITest that stages a package, terminates and relaunches the app, restores it, and walks all four tabs, and rejects any IPA that contains a web tree or WebKit symbols.
 
 ## Notes
 
