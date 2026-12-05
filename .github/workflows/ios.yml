@@ -101,7 +101,7 @@ jobs:
             xcrun simctl terminate "$UDID" dev.xnxx.loader 2>/dev/null || true
             xcrun simctl launch "$UDID" dev.xnxx.loader "$@" >/dev/null
             sleep 4
-            xcrun simctl spawn "$UDID" launchctl list | grep -q 'dev.xnxx.loader'
+            xcrun simctl spawn "$UDID" launchctl list | grep 'dev.xnxx.loader' >/dev/null
           }
           launch -seedSession 1 -deckTab session
           xcrun simctl io "$UDID" screenshot out/tab-session.png
@@ -131,13 +131,16 @@ jobs:
         run: |
           set -euo pipefail
           IPA=out/XNXXLoader-unsigned.ipa
-          if unzip -l "$IPA" | grep -Eq 'Payload/.+\.app/Web/|\.html$'; then
+          unzip -l "$IPA" > out/ipa-list.txt
+          if grep -Eq 'Payload/.+\.app/Web/|\.html$' out/ipa-list.txt; then
             echo "web payload found in IPA"
             exit 1
           fi
-          unzip -l "$IPA" | grep -q 'Payload/.*\.app/patches/manifest.json'
-          unzip -l "$IPA" | grep -q 'Payload/.*\.app/assets/holo/'
-          if unzip -p "$IPA" "Payload/XNXX Loader.app/XNXX Loader" | strings | grep -Eq 'WKWebView|WebKit'; then
+          grep 'Payload/.*\.app/patches/manifest.json' out/ipa-list.txt >/dev/null
+          grep 'Payload/.*\.app/assets/holo/' out/ipa-list.txt >/dev/null
+          unzip -p "$IPA" "Payload/XNXX Loader.app/XNXX Loader" > out/ipa-binary
+          strings out/ipa-binary > out/ipa-strings.txt
+          if grep -Eq 'WKWebView|WebKit' out/ipa-strings.txt; then
             echo "WebKit symbols found in native binary"
             exit 1
           fi
