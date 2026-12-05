@@ -18,6 +18,20 @@ final class DeckUITests: XCTestCase {
         XCTAssertTrue(restore.waitForExistence(timeout: 10), "stage did not produce a restore button")
         XCTAssertTrue(app.staticTexts["1 staged"].firstMatch.exists, "header did not update")
 
+        // Relaunch without -resetSession: the staged id must survive and be
+        // revalidated against the signed manifest in a fresh process.
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(
+            app.staticTexts["1 staged"].firstMatch.waitForExistence(timeout: 25),
+            "staged package did not survive relaunch"
+        )
+        XCTAssertTrue(
+            app.buttons["Restore PECHO ANTENA"].waitForExistence(timeout: 10),
+            "relaunched card is not staged"
+        )
+
         tab(app, "Session").tap()
         XCTAssertTrue(app.staticTexts["1 staged"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["PECHO ANTENA"].firstMatch.exists, "session row missing")

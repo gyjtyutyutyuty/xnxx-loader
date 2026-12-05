@@ -47,7 +47,7 @@ Staging a package reads it from the bundle, compares its byte count with the man
 | `XNXXLoader/PatchLibrary.swift` | Native manifest decode, package/preview URLs, signature check |
 | `XNXXLoader/PatchSession.swift` | Manifest trust, size + SHA-256 verification, launch revalidation, stage/restore state in `UserDefaults` |
 | `XNXXLoader/SelfTest.swift` | DEBUG-only runtime stage/restore, persistence, launch revalidation, manifest-tamper and route-boundary checks used by CI |
-| `XNXXLoaderUITests/DeckUITests.swift` | XCUITest stage/restore and four-tab navigation |
+| `XNXXLoaderUITests/DeckUITests.swift` | XCUITest stage, terminated-app relaunch, restore and four-tab navigation |
 | `XNXXLoader/ExploitCompatibility.swift` | iOS 12 → 27.4+ route table, mirrors `public/src/compat.js` |
 | `XNXXLoader/SandboxAccess.swift` | `SandboxAccess` protocol, fail-closed `NullSandboxAccess`, preflight text |
 | `XNXXLoader/Info.plist` | Bundle metadata, dark interface, landscape + portrait, no ATS exceptions |
