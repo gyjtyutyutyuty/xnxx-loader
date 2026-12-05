@@ -7,10 +7,9 @@ struct HeidiModelView: View {
 
     var body: some View {
         ZStack {
-            SceneKitStage(scene: store.scene)
-                .opacity(store.scene == nil ? 0 : 1)
-
-            if store.scene == nil {
+            if let scene = store.scene {
+                SceneKitStage(scene: scene)
+            } else {
                 loadingState
                     .allowsHitTesting(false)
             }

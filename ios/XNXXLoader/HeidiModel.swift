@@ -79,8 +79,8 @@ enum HeidiSceneBuilder {
 
         let model = SCNNode(geometry: geometry)
         model.name = modelNodeName
-        // The Tripo export faces -Z; the web deck starts it at yaw π.
-        model.eulerAngles = SCNVector3(0, Float.pi - 0.35, 0)
+        // The Tripo export faces +Z; a quarter turn gives the old side profile.
+        model.eulerAngles = SCNVector3(0, Float.pi / 2 - 0.08, 0)
         model.castsShadow = false
         scene.rootNode.addChildNode(model)
 
@@ -138,6 +138,7 @@ enum HeidiSceneBuilder {
         camera.zNear = 0.01
         camera.zFar = 10
         camera.wantsHDR = true
+        camera.exposureOffset = -0.45
 
         let cameraNode = SCNNode()
         cameraNode.name = cameraNodeName
@@ -151,7 +152,7 @@ enum HeidiSceneBuilder {
         let ambient = SCNLight()
         ambient.type = .ambient
         ambient.color = UIColor(red: 0.36, green: 0.31, blue: 0.36, alpha: 1)
-        ambient.intensity = 420
+        ambient.intensity = 300
         let ambientNode = SCNNode()
         ambientNode.light = ambient
         scene.rootNode.addChildNode(ambientNode)
@@ -159,7 +160,7 @@ enum HeidiSceneBuilder {
         let key = SCNLight()
         key.type = .directional
         key.color = UIColor(white: 1.0, alpha: 1)
-        key.intensity = 760
+        key.intensity = 560
         let keyNode = SCNNode()
         keyNode.light = key
         keyNode.position = SCNVector3(-2.0, 2.4, 2.6)
@@ -168,7 +169,7 @@ enum HeidiSceneBuilder {
         let pinkRim = SCNLight()
         pinkRim.type = .directional
         pinkRim.color = UIColor(red: 1.0, green: 0.180, blue: 0.494, alpha: 1)
-        pinkRim.intensity = 520
+        pinkRim.intensity = 380
         let pinkNode = SCNNode()
         pinkNode.light = pinkRim
         pinkNode.position = SCNVector3(-2.2, 1.0, -1.8)
@@ -177,7 +178,7 @@ enum HeidiSceneBuilder {
         let orangeRim = SCNLight()
         orangeRim.type = .directional
         orangeRim.color = UIColor(red: 1.0, green: 0.416, blue: 0.0, alpha: 1)
-        orangeRim.intensity = 600
+        orangeRim.intensity = 440
         let orangeNode = SCNNode()
         orangeNode.light = orangeRim
         orangeNode.position = SCNVector3(2.1, 0.8, -1.5)
@@ -186,7 +187,7 @@ enum HeidiSceneBuilder {
         let fill = SCNLight()
         fill.type = .omni
         fill.color = UIColor(red: 0.82, green: 0.76, blue: 0.86, alpha: 1)
-        fill.intensity = 140
+        fill.intensity = 100
         fill.attenuationStartDistance = 0.5
         fill.attenuationEndDistance = 5
         let fillNode = SCNNode()

@@ -117,9 +117,28 @@ struct PatchesView: View {
         }
         .frame(height: 552)
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    backdrop = backdrop.next
+                }
+            } label: {
+                Image(systemName: "eye")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(DeckTheme.ink.opacity(0.82))
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(DeckTheme.panel.opacity(0.76)))
+                    .overlay(Circle().strokeBorder(DeckTheme.line, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Change backdrop")
+            .padding(.top, 12)
+            .padding(.trailing, 14)
+        }
         .overlay(
             RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .strokeBorder(DeckTheme.line, lineWidth: 1)
+                .allowsHitTesting(false)
         )
     }
 
