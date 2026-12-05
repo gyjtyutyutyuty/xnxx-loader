@@ -82,6 +82,7 @@ struct PatchesView: View {
         }
         .scrollIndicators(.hidden)
         .background(Color.clear)
+        .task { model.loadIfNeeded() }
     }
 
     private var hero: some View {

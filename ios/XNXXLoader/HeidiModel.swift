@@ -40,9 +40,11 @@ final class HeidiModelStore: ObservableObject {
 
     func loadIfNeeded() {
         guard !started, scene == nil else { return }
-        guard !UserDefaults.standard.bool(forKey: "selftest"),
-              !UserDefaults.standard.bool(forKey: "skipModel")
-        else {
+        let force = UserDefaults.standard.bool(forKey: "forceModel")
+        guard force || (
+            !UserDefaults.standard.bool(forKey: "selftest") &&
+            !UserDefaults.standard.bool(forKey: "skipModel")
+        ) else {
             return
         }
         started = true

@@ -39,9 +39,9 @@ struct HeidiModelView: View {
             .foregroundStyle(DeckTheme.red.opacity(0.9))
         case .idle, .loading, .ready:
             VStack(spacing: 8) {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(DeckTheme.orange)
+                Image(systemName: "cube.transparent")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(DeckTheme.orange.opacity(0.75))
                 Text("BUILDING 3D")
                     .font(.system(size: 8.5, weight: .heavy))
                     .tracking(1.8)
