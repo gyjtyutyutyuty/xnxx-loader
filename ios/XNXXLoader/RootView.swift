@@ -43,16 +43,22 @@ struct RootView: View {
     @StateObject private var session = PatchSession()
     @StateObject private var toast = ToastCenter()
     @State private var tab: DeckTab = .launchDefault
+    @State private var backdrop: DeckBackdrop = .one
 
     var body: some View {
         ZStack(alignment: .bottom) {
             DeckBackground()
 
             VStack(spacing: 0) {
-                AppHeader(store: store, session: session)
+                AppHeader(store: store, session: session, backdrop: $backdrop)
 
                 TabView(selection: $tab) {
-                    PatchesView(store: store, session: session, tab: $tab)
+                    PatchesView(
+                        store: store,
+                        session: session,
+                        tab: $tab,
+                        backdrop: $backdrop
+                    )
                         .tag(DeckTab.patches)
                         .tabItem { Label(DeckTab.patches.title, systemImage: DeckTab.patches.icon) }
 
@@ -105,6 +111,7 @@ struct RootView: View {
 struct AppHeader: View {
     @ObservedObject var store: PatchStore
     @ObservedObject var session: PatchSession
+    @Binding var backdrop: DeckBackdrop
 
     var body: some View {
         HStack(spacing: 10) {
@@ -147,6 +154,21 @@ struct AppHeader: View {
             .padding(.vertical, 6)
             .background(Capsule().fill(DeckTheme.panel.opacity(0.92)))
             .overlay(Capsule().strokeBorder(DeckTheme.line, lineWidth: 1))
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    backdrop = backdrop.next
+                }
+            } label: {
+                Image(systemName: "eye")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(DeckTheme.muted)
+                    .frame(width: 29, height: 29)
+                    .background(Circle().fill(DeckTheme.panel.opacity(0.92)))
+                    .overlay(Circle().strokeBorder(DeckTheme.line, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Change backdrop")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

@@ -5,7 +5,9 @@ struct PatchesView: View {
     @ObservedObject var store: PatchStore
     @ObservedObject var session: PatchSession
     @Binding var tab: DeckTab
+    @Binding var backdrop: DeckBackdrop
     @State private var filter: PatchFilter = .all
+    @StateObject private var model = HeidiModelStore()
 
     enum PatchFilter: String, CaseIterable, Identifiable {
         case all
@@ -48,27 +50,32 @@ struct PatchesView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 12) {
+            VStack(spacing: 0) {
                 hero
-                sessionNote
-                if let error = store.loadError {
-                    errorPanel(error)
-                }
-                sessionPanel
-                filterBar
 
-                if store.packages.isEmpty && store.loadError == nil {
-                    loadingPanel
-                } else {
-                    ForEach(filtered) { package in
-                        PatchCard(package: package, store: store, session: session)
+                VStack(spacing: 12) {
+                    sessionNote
+
+                    if let error = store.loadError {
+                        errorPanel(error)
                     }
-                }
 
-                footer
+                    sessionPanel
+                    filterBar
+
+                    if store.packages.isEmpty && store.loadError == nil {
+                        loadingPanel
+                    } else {
+                        ForEach(filtered) { package in
+                            PatchCard(package: package, store: store, session: session)
+                        }
+                    }
+
+                    footer
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
             .padding(.bottom, 28)
             .frame(maxWidth: DeckTheme.maxContent)
             .frame(maxWidth: .infinity)
@@ -78,69 +85,169 @@ struct PatchesView: View {
     }
 
     private var hero: some View {
-        ZStack(alignment: .bottomLeading) {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            DeckTheme.orange.opacity(0.24),
-                            DeckTheme.pink.opacity(0.13),
-                            DeckTheme.panel,
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+        ZStack(alignment: .top) {
+            heroBackdrop
 
-            Text("XNXX")
-                .font(.system(size: 116, weight: .black))
-                .tracking(-6)
-                .foregroundStyle(Color.white.opacity(0.035))
-                .rotationEffect(.degrees(-10))
-                .offset(x: 118, y: 6)
-                .allowsHitTesting(false)
+            VStack(spacing: 0) {
+                ZStack {
+                    VStack(spacing: -22) {
+                        Text("PATCH")
+                            .font(.system(size: 86, weight: .black))
+                            .tracking(-6)
+                            .foregroundStyle(Color.white.opacity(0.055))
+                        Text("DECK")
+                            .font(.system(size: 86, weight: .black))
+                            .tracking(-6)
+                            .foregroundStyle(DeckTheme.orange.opacity(0.10))
+                    }
+                    .rotationEffect(.degrees(-5))
+                    .offset(y: 18)
+                    .allowsHitTesting(false)
 
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 7) {
-                    StatusDot(color: DeckTheme.pink)
-                    Text("SEALED PATCH DECK")
-                        .font(.system(size: 9, weight: .heavy))
-                        .tracking(2.2)
-                        .foregroundStyle(DeckTheme.muted)
-                    DeckPill(text: "18+", tint: DeckTheme.dim)
+                    HeidiModelView(store: model)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 392)
                 }
+                .frame(height: 400)
 
-                VStack(alignment: .leading, spacing: -7) {
-                    Text("XNXX")
-                        .font(.system(size: 42, weight: .black))
-                        .tracking(-2.4)
-                        .foregroundStyle(DeckTheme.ink)
-                    Text("LOADER")
-                        .font(.system(size: 25, weight: .black))
-                        .tracking(2.6)
-                        .foregroundStyle(DeckTheme.orange)
-                }
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("\(store.packages.count) sealed · \(store.maxCount) MAX · \(store.normalCount) NORMAL (\(store.holoCount) holo)")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(DeckTheme.muted)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Text("\(DeckFormat.bytes(store.totalBytes)) · iOS \(UIDevice.current.systemVersion)")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(DeckTheme.dim)
-                        .lineLimit(1)
-                }
+                heroCopy
             }
-            .padding(18)
+            .padding(.top, 4)
         }
-        .frame(minHeight: 184)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .frame(height: 552)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .strokeBorder(DeckTheme.line, lineWidth: 1)
         )
+    }
+
+    private var heroBackdrop: some View {
+        GeometryReader { geometry in
+            ZStack {
+                if let image = backdrop.image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .clipped()
+                        .saturation(0.92)
+                        .contrast(1.04)
+                        .brightness(-0.16)
+                } else {
+                    LinearGradient(
+                        colors: [DeckTheme.panel, Color.black],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
+
+                LinearGradient(
+                    colors: [
+                        Color.black.opacity(0.58),
+                        Color.black.opacity(0.10),
+                        Color.black.opacity(0.94),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+
+                RadialGradient(
+                    colors: [DeckTheme.pink.opacity(0.18), .clear],
+                    center: .center,
+                    startRadius: 10,
+                    endRadius: geometry.size.width * 0.72
+                )
+                .blendMode(.screen)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var heroCopy: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 7) {
+                StatusDot(color: DeckTheme.pink)
+                Text("SANDBOX DECK")
+                    .font(.system(size: 9, weight: .heavy))
+                    .tracking(2.1)
+                Text("/")
+                    .font(.system(size: 9, weight: .heavy))
+                    .foregroundStyle(DeckTheme.dim)
+                Text("18+")
+                    .font(.system(size: 9, weight: .heavy))
+                    .tracking(1.2)
+                    .foregroundStyle(DeckTheme.dim)
+            }
+            .foregroundStyle(DeckTheme.muted)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(DeckTheme.line, lineWidth: 1))
+
+            Text("Sealed packages. Sandbox routes for iOS 12 → 27.4+.")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(DeckTheme.ink.opacity(0.84))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24)
+
+            HStack(spacing: 5) {
+                heroStat("\(store.packages.count) sealed")
+                heroStat("\(store.maxCount) MAX")
+                heroStat("\(store.normalCount) NORMAL · \(store.holoCount) holo")
+            }
+
+            modelStatus
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 16)
+    }
+
+    private func heroStat(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 8.5, weight: .heavy))
+            .tracking(0.7)
+            .foregroundStyle(DeckTheme.muted)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.white.opacity(0.055)))
+            .overlay(Capsule().strokeBorder(DeckTheme.line, lineWidth: 1))
+    }
+
+    private var modelStatus: some View {
+        HStack(spacing: 6) {
+            StatusDot(color: modelTint)
+            Text(modelLabel)
+                .font(.system(size: 8.5, weight: .heavy))
+                .tracking(1.7)
+                .foregroundStyle(DeckTheme.dim)
+        }
+        .padding(.top, 2)
+    }
+
+    private var modelTint: Color {
+        switch model.state {
+        case .ready:
+            return DeckTheme.green
+        case .failed:
+            return DeckTheme.red
+        case .idle, .loading:
+            return DeckTheme.amber
+        }
+    }
+
+    private var modelLabel: String {
+        switch model.state {
+        case .ready:
+            return "MODEL · READY"
+        case .failed:
+            return "MODEL · OFFLINE"
+        case .idle:
+            return "MODEL · STANDBY"
+        case .loading:
+            return "MODEL · LOADING"
+        }
     }
 
     private var sessionNote: some View {

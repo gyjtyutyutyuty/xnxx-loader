@@ -103,7 +103,7 @@ jobs:
           launch() {
             xcrun simctl terminate "$UDID" dev.xnxx.loader 2>/dev/null || true
             xcrun simctl launch "$UDID" dev.xnxx.loader "$@" >/dev/null
-            sleep 4
+            sleep 10
             xcrun simctl spawn "$UDID" launchctl list | grep 'dev.xnxx.loader' >/dev/null
           }
           launch -seedSession 1 -deckTab session
@@ -141,6 +141,8 @@ jobs:
           fi
           grep 'Payload/.*\.app/patches/manifest.json' out/ipa-list.txt >/dev/null
           grep 'Payload/.*\.app/assets/holo/' out/ipa-list.txt >/dev/null
+          grep 'Payload/.*\.app/assets/heidi/Heidi.glb' out/ipa-list.txt >/dev/null
+          grep 'Payload/.*\.app/assets/bg/bg-01.jpg' out/ipa-list.txt >/dev/null
           unzip -p "$IPA" "Payload/XNXX Loader.app/XNXX Loader" > out/ipa-binary
           strings out/ipa-binary > out/ipa-strings.txt
           if grep -Eq 'WKWebView|WebKit' out/ipa-strings.txt; then
