@@ -30,6 +30,7 @@ enum PatchLibraryError: Error, LocalizedError {
     case manifestMissing
     case packageMissing(String)
     case verificationFailed(String)
+    case untrustedManifest(String)
 
     var errorDescription: String? {
         switch self {
@@ -39,6 +40,8 @@ enum PatchLibraryError: Error, LocalizedError {
             return "Patch package \(name) is not in the app bundle."
         case .verificationFailed(let reason):
             return "Package verification failed: \(reason)."
+        case .untrustedManifest(let reason):
+            return "Manifest signature is not trusted: \(reason)"
         }
     }
 }

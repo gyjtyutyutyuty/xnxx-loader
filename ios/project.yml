@@ -40,12 +40,30 @@ targets:
         SUPPORTS_MACCATALYST: NO
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
 
+  XNXXLoaderUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: XNXXLoaderUITests
+    dependencies:
+      - target: XNXXLoader
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.xnxx.loader.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: XNXXLoader
+
 schemes:
   XNXXLoader:
     build:
       targets:
         XNXXLoader: all
+        XNXXLoaderUITests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - XNXXLoaderUITests
     archive:
       config: Release

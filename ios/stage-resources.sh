@@ -8,7 +8,10 @@ destination="$root/ios/XNXXLoader/Resources"
 rm -rf "$destination"
 mkdir -p "$destination/patches" "$destination/assets"
 
-cp -R "$source_dir/patches/." "$destination/patches/"
+cp "$source_dir/patches/manifest.json" "$destination/patches/"
+cp "$source_dir/patches/manifest.sig" "$destination/patches/"
+cp "$source_dir/patches/manifest.pub" "$destination/patches/"
+cp "$source_dir/patches/"*.xpatch "$destination/patches/"
 cp -R "$source_dir/assets/holo" "$destination/assets/holo"
 
 patches=$(find "$destination/patches" -type f | wc -l | tr -d ' ')

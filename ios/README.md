@@ -34,17 +34,20 @@ Staging a package reads it from the bundle, compares its byte count with the man
 |---|---|
 | `XNXXLoader/App.swift` | SwiftUI entry |
 | `XNXXLoader/RootView.swift` | Native four-tab shell, header and toast |
-| `XNXXLoader/PatchesView.swift` | Patch library, stage/restore cards, filters |
+| `XNXXLoader/PatchesView.swift` | Patch library, filters and session summary |
+| `XNXXLoader/PatchCard.swift` | Package card, SHA actions and stage/restore button |
 | `XNXXLoader/SessionView.swift` | Staged session and restore-all flow |
 | `XNXXLoader/DeviceView.swift` | Native device and manifest information |
 | `XNXXLoader/RoutesView.swift` | Sandbox route matrix |
-| `XNXXLoader/DeckStore.swift` | Manifest store, Ed25519 state, preview thumbnails, toasts, haptics |
+| `XNXXLoader/DeckStore.swift` | Manifest store, Ed25519 state, preview thumbnails |
+| `XNXXLoader/DeckSupport.swift` | Toasts, byte formatting and haptics |
 | `XNXXLoader/DeckTheme.swift` | Colors, background and button styles |
 | `XNXXLoader/Components.swift` | Shared panels, pills, thumbnails and route cards |
 | `XNXXLoader/DeviceInfo.swift` | `UIDevice`, screen, hardware, storage and app metadata |
 | `XNXXLoader/PatchLibrary.swift` | Native manifest decode, package/preview URLs, signature check |
 | `XNXXLoader/PatchSession.swift` | Size + SHA-256 verification, stage/restore state in `UserDefaults` |
-| `XNXXLoader/SelfTest.swift` | DEBUG-only runtime stage/restore check used by CI |
+| `XNXXLoader/SelfTest.swift` | DEBUG-only runtime stage/restore, persistence and rejection checks used by CI |
+| `XNXXLoaderUITests/DeckUITests.swift` | XCUITest stage/restore and four-tab navigation |
 | `XNXXLoader/ExploitCompatibility.swift` | iOS 12 → 27.3 route table, mirrors `public/src/compat.js` |
 | `XNXXLoader/SandboxAccess.swift` | `SandboxAccess` protocol, fail-closed `NullSandboxAccess`, preflight text |
 | `XNXXLoader/Info.plist` | Bundle metadata, dark interface, landscape + portrait, no ATS exceptions |
@@ -68,4 +71,4 @@ The native resolver returns the same six routes as the web deck:
 - `Resources/patches` and `Resources/assets` are folder references in `project.yml`; keep them so `Bundle.resourceURL/patches/...` and `assets/holo/...` resolve.
 - `ITSAppUsesNonExemptEncryption` is `false`; the app makes no network calls and reads only bundled resources.
 - Staging a package holds it in the app session. The app does not write to a game container; that is a separate signed capability behind `SandboxAccess`.
-- CI builds the device IPA, then builds the Debug app for a simulator, runs the stage/restore self-test, and captures screenshots of all four tabs.
+- CI builds the device IPA, runs the XCUITest stage/restore and tab flow, runs the runtime self-test (including persistence and rejection paths), asserts the IPA has no web tree or WebKit symbols, and captures screenshots of all four tabs.

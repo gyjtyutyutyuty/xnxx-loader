@@ -78,6 +78,10 @@ struct DeviceInfo {
     }
 
     private static func machineIdentifier() -> String {
+        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"],
+           !simulated.isEmpty {
+            return simulated
+        }
         var info = utsname()
         uname(&info)
         return withUnsafeBytes(of: info.machine) { raw in

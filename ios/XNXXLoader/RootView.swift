@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-enum DeckTab: String, CaseIterable, Identifiable {
+enum DeckTab: String, Identifiable {
     case patches
     case session
     case device
@@ -87,6 +87,9 @@ struct RootView: View {
             }
 
             #if DEBUG
+            if UserDefaults.standard.bool(forKey: "resetSession") {
+                session.restoreAll()
+            }
             if UserDefaults.standard.bool(forKey: "selftest") {
                 SelfTest.run(store: store, session: session)
             }
@@ -94,7 +97,7 @@ struct RootView: View {
                store.signature.isVerified,
                let first = store.packages.first,
                !session.isActive(first) {
-                _ = try? session.activate(first)
+                _ = try? session.activate(first, signature: store.signature)
             }
             #endif
         }

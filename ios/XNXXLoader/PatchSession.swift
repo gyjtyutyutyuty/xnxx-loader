@@ -31,7 +31,14 @@ final class PatchSession: ObservableObject {
     /// Verifies the package bytes against the manifest before staging it.
     /// Throws on a missing file, a size mismatch or a digest mismatch.
     @discardableResult
-    func activate(_ package: PatchPackage, bundle: Bundle = .main) throws -> Bool {
+    func activate(
+        _ package: PatchPackage,
+        signature: ManifestSignature,
+        bundle: Bundle = .main
+    ) throws -> Bool {
+        guard signature.isVerified else {
+            throw PatchLibraryError.untrustedManifest(signature.detail)
+        }
         guard let url = PatchLibrary.url(for: package, bundle: bundle) else {
             throw PatchLibraryError.packageMissing(package.file)
         }

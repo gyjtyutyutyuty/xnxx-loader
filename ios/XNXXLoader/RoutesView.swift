@@ -26,7 +26,7 @@ struct RoutesView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 5) {
             SectionLabel(text: "sandbox routes")
-            Text("iOS 12 → 27.3")
+            Text("iOS 12 → 27.4+")
                 .font(.system(size: 30, weight: .black))
                 .tracking(-0.8)
                 .foregroundStyle(DeckTheme.ink)
