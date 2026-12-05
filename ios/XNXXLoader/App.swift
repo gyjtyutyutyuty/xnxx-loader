@@ -4,10 +4,8 @@ import SwiftUI
 struct XNXXLoaderApp: App {
     var body: some Scene {
         WindowGroup {
-            WebShell()
-                .ignoresSafeArea()
+            RootView()
                 .preferredColorScheme(.dark)
-                .background(Color.black)
         }
     }
 }

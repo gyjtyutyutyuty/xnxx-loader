@@ -1,0 +1,73 @@
+#if DEBUG
+import Foundation
+
+enum SelfTest {
+    struct Report: Codable {
+        var ok: Bool
+        var packages: Int
+        var verified: Int
+        var signature: String
+        var applied: String?
+        var restored: Bool
+        var error: String?
+        var finishedAt: String
+    }
+
+    static func run(store: PatchStore, session: PatchSession) {
+        var report = Report(
+            ok: false,
+            packages: store.packages.count,
+            verified: 0,
+            signature: store.signature.title,
+            applied: nil,
+            restored: false,
+            error: nil,
+            finishedAt: ISO8601DateFormatter().string(from: Date())
+        )
+
+        do {
+            guard !store.packages.isEmpty else {
+                throw PatchLibraryError.manifestMissing
+            }
+            guard store.signature.isVerified else {
+                report.error = "manifest signature: \(store.signature.detail)"
+                write(report)
+                return
+            }
+
+            for package in store.packages {
+                try session.activate(package)
+                report.verified += 1
+                report.applied = package.id
+            }
+
+            let allApplied = store.packages.allSatisfy { session.isActive($0) }
+            session.restoreAll()
+            report.restored = session.active.isEmpty
+            report.ok = allApplied && report.restored
+        } catch {
+            report.error = error.localizedDescription
+            session.restoreAll()
+        }
+
+        write(report)
+    }
+
+    private static func write(_ report: Report) {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? encoder.encode(report) else { return }
+
+        let directory = FileManager.default.urls(
+            for: .documentDirectory,
+            in: .userDomainMask
+        ).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let url = directory.appendingPathComponent("selftest.json")
+        try? data.write(to: url, options: .atomic)
+
+        if let text = String(data: data, encoding: .utf8) {
+            print("XNXXSELFTEST \(text)")
+        }
+    }
+}
+#endif

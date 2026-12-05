@@ -3,7 +3,7 @@ dist/
 .DS_Store
 *.log
 .playwright-cli/
-ios/XNXXLoader/Web/
+ios/XNXXLoader/Resources/
 tools/keys/
 cloudflare/.wrangler/
 __pycache__/

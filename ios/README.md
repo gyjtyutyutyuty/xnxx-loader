@@ -1,32 +1,13 @@
-# XNXX Loader — iOS shell
+# XNXX Loader — native iOS app
 
-A `WKWebView` wrapper around the deck. The web tree is served over a custom URL scheme (`xnxx-loader://app/`) so `fetch`, ES modules and the 59 MB GLB behave exactly as they do over HTTP. `loadFileURL` is not used: WebKit blocks the manifest and model fetches on `file://`.
+SwiftUI app with four tabs: **Patches**, **Session**, **Device** and **Routes**. There is no `WKWebView` and no web tree in the app. Packages, manifest, signature and previews are bundled as native resources.
 
 ## Build
 
-From the repo root:
+From the repo root, stage the resources and generate the project:
 
 ```bash
-npm run build
-```
-
-Then copy the web tree into the target:
-
-```bash
-rm -rf ios/XNXXLoader/Web
-cp -R public ios/XNXXLoader/Web
-```
-
-PowerShell:
-
-```powershell
-Remove-Item -Recurse -Force ios\XNXXLoader\Web -ErrorAction SilentlyContinue
-Copy-Item -Recurse public ios\XNXXLoader\Web
-```
-
-Generate and open:
-
-```bash
+bash ios/stage-resources.sh
 cd ios
 xcodegen generate
 open XNXXLoader.xcodeproj
@@ -34,17 +15,39 @@ open XNXXLoader.xcodeproj
 
 Set a development team in **Signing & Capabilities**, pick an iOS 16.0+ device or simulator, run.
 
+`stage-resources.sh` copies `public/patches/` (manifest, signature, public key and the seventeen `.xpatch` files) and `public/assets/holo/` into `ios/XNXXLoader/Resources/`. That folder is generated and gitignored, so re-run the script after changing the patch library or its signature. `npm run build` is only needed for the browser deck; the native app does not use `public/app.js`.
+
+## Tabs
+
+| Tab | Contents |
+|---|---|
+| Patches | 17 sealed packages, scope filters, previews, stage/restore, SHA copy, share |
+| Session | Staged packages, verified byte total, per-package restore, restore all |
+| Device | Device name, model identifier, iOS build, screen, CPU/RAM/storage, thermal, battery, manifest signature, preflight |
+| Routes | All six sandbox chains, current route highlighted, status legend |
+
+Staging a package reads it from the bundle, compares its byte count with the manifest, computes SHA-256 with CryptoKit and only then adds its ID to the session. The session is persisted in `UserDefaults` under `xnxx.loader.active.v1`. Restore removes one package; Restore all clears the set. The manifest itself is verified with the bundled Ed25519 key (`manifest.pub` over `manifest.json`).
+
 ## Files
 
 | File | Purpose |
 |---|---|
 | `XNXXLoader/App.swift` | SwiftUI entry |
-| `XNXXLoader/WebShell.swift` | `WKWebView` + `BundleSchemeHandler` |
+| `XNXXLoader/RootView.swift` | Native four-tab shell, header and toast |
+| `XNXXLoader/PatchesView.swift` | Patch library, stage/restore cards, filters |
+| `XNXXLoader/SessionView.swift` | Staged session and restore-all flow |
+| `XNXXLoader/DeviceView.swift` | Native device and manifest information |
+| `XNXXLoader/RoutesView.swift` | Sandbox route matrix |
+| `XNXXLoader/DeckStore.swift` | Manifest store, Ed25519 state, preview thumbnails, toasts, haptics |
+| `XNXXLoader/DeckTheme.swift` | Colors, background and button styles |
+| `XNXXLoader/Components.swift` | Shared panels, pills, thumbnails and route cards |
+| `XNXXLoader/DeviceInfo.swift` | `UIDevice`, screen, hardware, storage and app metadata |
+| `XNXXLoader/PatchLibrary.swift` | Native manifest decode, package/preview URLs, signature check |
+| `XNXXLoader/PatchSession.swift` | Size + SHA-256 verification, stage/restore state in `UserDefaults` |
+| `XNXXLoader/SelfTest.swift` | DEBUG-only runtime stage/restore check used by CI |
 | `XNXXLoader/ExploitCompatibility.swift` | iOS 12 → 27.3 route table, mirrors `public/src/compat.js` |
 | `XNXXLoader/SandboxAccess.swift` | `SandboxAccess` protocol, fail-closed `NullSandboxAccess`, preflight text |
-| `XNXXLoader/PatchLibrary.swift` | Decodes `Web/patches/manifest.json`, resolves package URLs |
-| `XNXXLoader/PatchSession.swift` | Size + SHA-256 verification, arm/restore state in `UserDefaults` |
-| `XNXXLoader/Info.plist` | Bundle metadata, landscape + portrait, no ATS exceptions |
+| `XNXXLoader/Info.plist` | Bundle metadata, dark interface, landscape + portrait, no ATS exceptions |
 
 ## Route table
 
@@ -61,6 +64,8 @@ The native resolver returns the same six routes as the web deck:
 
 ## Notes
 
-- The bundle is ~75 MB because of `Heidi.glb`.
-- The scheme handler serves from `Bundle.main.resourceURL/Web`; keep the folder reference in `project.yml`.
-- `ITSAppUsesNonExemptEncryption` is `false`; the shell makes no network calls.
+- The native bundle is ~14 MB: 7.6 MB of patch packages and 5.2 MB of previews. The 59 MB `Heidi.glb` and the web bundle stay in the browser deck.
+- `Resources/patches` and `Resources/assets` are folder references in `project.yml`; keep them so `Bundle.resourceURL/patches/...` and `assets/holo/...` resolve.
+- `ITSAppUsesNonExemptEncryption` is `false`; the app makes no network calls and reads only bundled resources.
+- Staging a package holds it in the app session. The app does not write to a game container; that is a separate signed capability behind `SandboxAccess`.
+- CI builds the device IPA, then builds the Debug app for a simulator, runs the stage/restore self-test, and captures screenshots of all four tabs.

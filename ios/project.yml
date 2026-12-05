@@ -19,9 +19,12 @@ targets:
     sources:
       - path: XNXXLoader
         excludes:
-          - Web
+          - Resources
           - Info.plist
-      - path: XNXXLoader/Web
+      - path: XNXXLoader/Resources/patches
+        type: folder
+        buildPhase: resources
+      - path: XNXXLoader/Resources/assets
         type: folder
         buildPhase: resources
     settings:

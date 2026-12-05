@@ -1,19 +1,16 @@
 import Foundation
+import CryptoKit
 
 struct PatchPackage: Decodable, Identifiable {
     let id: String
-    let collection: String
     let name: String
     let scope: String
     let file: String
     let size: Int
     let sha256: String
-    let targets: [String]
     let tags: [String]
     let notes: String
-    let keyMode: String
     let preview: String?
-    let packageID: String
 
     var byteCount: String {
         ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
@@ -37,7 +34,7 @@ enum PatchLibraryError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .manifestMissing:
-            return "Web/patches/manifest.json is not in the app bundle. Run the web build and copy public/ into ios/XNXXLoader/Web."
+            return "patches/manifest.json is not in the app bundle. Run bash ios/stage-resources.sh before generating the project."
         case .packageMissing(let name):
             return "Patch package \(name) is not in the app bundle."
         case .verificationFailed(let reason):
@@ -48,11 +45,7 @@ enum PatchLibraryError: Error, LocalizedError {
 
 enum PatchLibrary {
     static func load(bundle: Bundle = .main) throws -> PatchManifest {
-        guard let url = bundle.url(
-            forResource: "manifest",
-            withExtension: "json",
-            subdirectory: "Web/patches"
-        ) else {
+        guard let url = resourceURL("patches/manifest.json", bundle: bundle) else {
             throw PatchLibraryError.manifestMissing
         }
         let data = try Data(contentsOf: url)
@@ -60,10 +53,53 @@ enum PatchLibrary {
     }
 
     static func url(for package: PatchPackage, bundle: Bundle = .main) -> URL? {
-        bundle.url(
-            forResource: package.file,
-            withExtension: nil,
-            subdirectory: "Web/patches"
-        )
+        resourceURL("patches/\(package.file)", bundle: bundle)
+    }
+
+    static func previewURL(for package: PatchPackage, bundle: Bundle = .main) -> URL? {
+        guard let preview = package.preview else { return nil }
+        return resourceURL(preview, bundle: bundle)
+    }
+
+    /// Verifies the bundled manifest with the same Ed25519 key the web deck
+    /// embeds. The signature covers the exact bytes of manifest.json.
+    static func verifySignature(bundle: Bundle = .main) -> ManifestSignature {
+        guard
+            let manifestURL = resourceURL("patches/manifest.json", bundle: bundle),
+            let signatureURL = resourceURL("patches/manifest.sig", bundle: bundle),
+            let publicKeyURL = resourceURL("patches/manifest.pub", bundle: bundle)
+        else {
+            return .unsigned("signature files missing")
+        }
+
+        do {
+            let manifest = try Data(contentsOf: manifestURL)
+            let signatureText = try String(contentsOf: signatureURL, encoding: .utf8)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let publicKeyText = try String(contentsOf: publicKeyURL, encoding: .utf8)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+
+            guard let signature = Data(base64Encoded: signatureText, options: .ignoreUnknownCharacters) else {
+                return .invalid("signature is not base64")
+            }
+            guard let publicKey = Data(base64Encoded: publicKeyText, options: .ignoreUnknownCharacters) else {
+                return .invalid("public key is not base64")
+            }
+
+            let key = try Curve25519.Signing.PublicKey(rawRepresentation: publicKey)
+            guard key.isValidSignature(signature, for: manifest) else {
+                return .invalid("Ed25519 check failed")
+            }
+            return .verified
+        } catch {
+            return .invalid(error.localizedDescription)
+        }
+    }
+
+    private static func resourceURL(_ path: String, bundle: Bundle) -> URL? {
+        guard let root = bundle.resourceURL else { return nil }
+        let url = root.appendingPathComponent(path)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return url
     }
 }

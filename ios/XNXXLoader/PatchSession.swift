@@ -2,10 +2,9 @@ import Combine
 import CryptoKit
 import Foundation
 
-/// Arms packages after the same size + SHA-256 check the web deck performs.
-/// The set is persisted under the same key the deck uses in localStorage, but
-/// in `UserDefaults`: the two surfaces are separate, the rule is the same.
-@MainActor
+/// Validates a package against the manifest before it enters the session.
+/// The set is persisted under the same key the web deck uses in localStorage,
+/// but in `UserDefaults`: the two surfaces are separate, the rule is the same.
 final class PatchSession: ObservableObject {
     @Published private(set) var active: Set<String> = []
 
@@ -21,21 +20,29 @@ final class PatchSession: ObservableObject {
         active.contains(package.id)
     }
 
-    /// Verifies the package bytes against the manifest before arming it.
+    func activePackages(in packages: [PatchPackage]) -> [PatchPackage] {
+        packages.filter(isActive)
+    }
+
+    func activeBytes(in packages: [PatchPackage]) -> Int {
+        activePackages(in: packages).reduce(0) { $0 + $1.size }
+    }
+
+    /// Verifies the package bytes against the manifest before staging it.
     /// Throws on a missing file, a size mismatch or a digest mismatch.
     @discardableResult
     func activate(_ package: PatchPackage, bundle: Bundle = .main) throws -> Bool {
         guard let url = PatchLibrary.url(for: package, bundle: bundle) else {
             throw PatchLibraryError.packageMissing(package.file)
         }
-        let data = try Data(contentsOf: url)
+        let data = try Data(contentsOf: url, options: .mappedIfSafe)
         guard data.count == package.size else {
             throw PatchLibraryError.verificationFailed(
                 "size \(data.count) ≠ \(package.size)"
             )
         }
         let digest = SHA256.hash(data: data)
-            .map { String(format: "%02x", $0) }
+            .map { String(format: "%02x", Int($0)) }
             .joined()
         guard digest == package.sha256 else {
             throw PatchLibraryError.verificationFailed("sha256 mismatch")
@@ -45,13 +52,22 @@ final class PatchSession: ObservableObject {
         return true
     }
 
-    func deactivate(_ package: PatchPackage) {
-        active.remove(package.id)
+    func restore(_ package: PatchPackage) {
+        guard active.remove(package.id) != nil else { return }
         persist()
     }
 
     func restoreAll() {
+        guard !active.isEmpty else { return }
         active.removeAll()
+        persist()
+    }
+
+    /// Drops persisted IDs that are no longer in the bundled manifest.
+    func prune(known: Set<String>) {
+        let filtered = active.intersection(known)
+        guard filtered != active else { return }
+        active = filtered
         persist()
     }
 
