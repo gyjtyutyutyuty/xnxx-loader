@@ -1,6 +1,6 @@
 # XNXX LOADER
 
-Native iOS patch deck and matching web deck. The iOS app is SwiftUI with **Patches**, **Session**, **Device** and **Routes** tabs. The browser deck keeps the rotating Heidi GLB, three photo backdrops, a sandbox route for every build from iOS 12 to 27.3, and seventeen sealed `XNXXPATCH` packages for Free Fire MAX and Free Fire Normal.
+Native iOS patch deck and matching web deck. The iOS app is SwiftUI with **Patches**, **Session**, **Device** and **Routes** tabs, a native SceneKit stage for the rotating Heidi GLB and the three photo backdrops. The browser deck has the same model and backdrops, a sandbox route for every build from iOS 12 to 27.3, and seventeen sealed `XNXXPATCH` packages for Free Fire MAX and Free Fire Normal.
 
 ![Desktop](docs/preview-desktop.png)
 ![Mobile](docs/preview-mobile.png)
@@ -75,27 +75,29 @@ AAD    "XNXXPATCH/v2/payload/<PACKAGE-UUID>"
 
 The payload is a binary plist with `project` (bundle IDs, directories, rules) and `replacementDigests`.
 
-All 17 packages are re-sealed from source containers under `tools/sources/`; each build assigns a fresh package UUID, the right bundle ID and a fresh content key. The eight FF Normal antenna packages and the five hologram packages carry `com.dts.freefireth`; the four MAX antenna packages carry `com.dts.freefiremax`. Set `HOLO_BUNDLE=com.dts.freefiremax` before `npm run patches` to build the hologram set for MAX instead. The hologram payload replaces
+Twelve antenna packages are re-sealed from source containers under `tools/sources/`; the five hologram packages are built from the shader bundles under `$HOLO_ROOT` (default `~/Downloads/HOLOGRAMAS/HOLOGRAMAS`). Each build assigns a fresh package UUID, the right bundle ID and a fresh content key. The eight FF Normal antenna packages and the five hologram packages carry `com.dts.freefireth`; the four MAX antenna packages carry `com.dts.freefiremax`. Set `HOLO_BUNDLE=com.dts.freefiremax` before `npm run patches` to build the hologram set for MAX instead. The hologram payload replaces
 
 ```
 Documents/contentcache/Optional/ios/gameassetbundles/shaders.P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D
 ```
 
-Rebuild after changing sources:
+Rebuild after changing sources (Python 3 and `cryptography` are needed for this step only):
 
 ```bash
+python3 -m pip install -r requirements.txt   # first time only
 npm run patches
+npm run sign
 npm run build
 ```
 
-The first command re-seals the containers and rewrites `manifest.json` / `manifest.js`; the second rebuilds `public/app.js` so the bundle picks up the new manifest. The script verifies every generated container (AAD, package ID, per-rule SHA-256) before writing the manifest.
+`npm run patches` checks every source container and hologram bundle before it writes anything, then re-seals the containers and rewrites `manifest.json` / `manifest.js`. `npm run sign` re-signs the manifest with `tools/keys/feed-ed25519.pem` (created on first use; a new key is also written into `index.html`) and refreshes `manifest.sig` / `manifest.pub`. `npm run build` rebuilds `public/app.js` so the bundle picks up the new manifest. The script verifies every generated container (AAD, package ID, per-rule SHA-256) before writing the manifest.
 
 ## Shader patches
 
 One shader bundle in, one `.xpatch` out, targeting the game's shader directory:
 
 ```bash
-python tools/make_shader_patch.py "shaders (5).P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D" --name "HOLO NEON"
+python3 tools/make_shader_patch.py "shaders (5).P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D" --name "HOLO NEON"
 ```
 
 Defaults:
@@ -108,7 +110,7 @@ Options: `--as <filename>` to force the target name, `--target <path>` for a dif
 `--add` appends the package to the manifest, re-signs it and prints the rebuild step:
 
 ```bash
-python tools/make_shader_patch.py "shaders (5).P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D" --name "HOLO NEON" --preview art.png --add
+python3 tools/make_shader_patch.py "shaders (5).P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D" --name "HOLO NEON" --preview art.png --add
 npm run build
 ```
 
@@ -116,9 +118,9 @@ A rule replaces a file, not a directory: the target is always the bundle file in
 
 ## Patch session
 
-The Arm switch is the activation path. Before a card changes state the deck fetches the `.xpatch`, compares the byte count with the manifest, computes SHA-256 with WebCrypto and only then stores the package id in `localStorage` under `xnxx.loader.active.v1`. A failed check leaves the card unarmed and shows the reason in the toast. Restore clears the set and repaints every card.
+The Arm switch is the activation path. Before a card changes state the deck fetches the `.xpatch`, compares the byte count with the manifest, and verifies SHA-256 with WebCrypto whenever `crypto.subtle` is available (https or localhost). On a plain-http origin only the byte count can be checked, and the toast says `size ok` instead of `sha ok`. A failed check leaves the card unarmed and shows the reason in the toast; only a passing package is stored in `localStorage` under `xnxx.loader.active.v1`. Restore clears the set and repaints every card.
 
-The session bar above the feeds shows the armed count, the verified byte total and a meter. On the iOS side `PatchSession.swift` runs the same size + SHA-256 check with CryptoKit and persists the set in `UserDefaults` under the same key. The web and native surfaces do not share storage; they share the rule.
+The session bar above the feeds shows the armed count, the verified byte total and a meter. The native iOS app runs the same size + SHA-256 check with CryptoKit in `PatchSession.swift` and persists the set in `UserDefaults` under the same key. The web and native surfaces do not share storage; they share the rule.
 
 ## Motion
 
@@ -139,7 +141,7 @@ The deck can pull the manifest and packages from a Cloudflare Worker instead of 
 <meta name="xnxx-feed-key" content="<base64 raw public key>" />
 ```
 
-`npm run sign` signs `manifest.json` and writes the key into the tag. On load the deck fetches `manifest.json`, verifies the signature over the exact bytes, then arms packages from `<feed>/patches/<file>`. A bad signature, a non-https origin, a timeout or a 404 drops back to the bundled manifest and the footer reads `feed · local`. A verified feed reads `feed · live · signed`.
+`npm run sign` signs `manifest.json` and writes the key into the tag. On load the deck fetches `manifest.json`, verifies the signature over the exact bytes, then arms packages from `<feed>/patches/<file>`. A missing key, a bad signature, a non-https origin, a timeout or a 404 drops back to the bundled manifest and the footer reads `feed · local`. A verified feed reads `feed · live · signed`.
 
 The worker and upload steps live in `cloudflare/` (`npm run feed:upload`). The private key stays in `tools/keys/` and is gitignored.
 
@@ -147,7 +149,7 @@ The worker and upload steps live in `cloudflare/` (`npm run feed:upload`). The p
 
 - Content-Security-Policy: `script-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`; connections limited to self, blob, and the feed hosts.
 - Manifest signature: Ed25519 over the served bytes, verified with WebCrypto before any package ID is trusted.
-- Packages: size and SHA-256 checked on every arm; the manifest is the source of the expected digest.
+- Packages: byte count checked on every arm, and SHA-256 verified wherever WebCrypto is available; the manifest is the source of the expected digest.
 - Feed origin: https only (http allowed on loopback for local testing), credentials omitted, no referrer.
 - Worker: GET/HEAD only, `^[a-z0-9][a-z0-9-]*\.xpatch$` filename guard, origin allowlist, nosniff, HSTS, frame deny, no directory listing.
 - No `innerHTML` from manifest data; every field is written with `textContent`.
@@ -158,13 +160,13 @@ The worker and upload steps live in `cloudflare/` (`npm run feed:upload`). The p
 npm run verify
 ```
 
-Walks every selectable iOS build (12.0 through 27.4, every minor and patch), asserts the resolved chain, boundary states (18.7.2 unverified, 27.3.0 experimental, 27.4 read-only), round-trips every matrix row, checks the manifest against the files on disk, verifies the Ed25519 signature, opens all 17 sealed containers with AES-256-GCM and the AAD, and compares the Swift route table against the JS one. 7732 checks.
+Walks every selectable iOS build (12.0 through 27.4, every minor and patch), asserts the resolved chain, boundary states (18.7.2 unverified, 27.3.0 experimental, 27.4 read-only), round-trips every matrix row, checks the manifest against the files on disk, verifies the Ed25519 signature, opens every sealed container with AES-256-GCM and the AAD, and compares the Swift route table against the JS one. 7899 checks on the shipped library; extra packages added with `make_shader_patch.py --add` are checked too.
 
 `.github/workflows/verify.yml` runs the same two commands on every push. Private repositories need Actions minutes on the account; until then the workflow has no runner and fails immediately, while `npm run verify` stays green locally.
 
 ## iOS app
 
-`ios/` is an XcodeGen project. The target is native SwiftUI, not a WebView: four tabs (`Patches`, `Session`, `Device`, `Routes`), a patch library decoded from the bundled manifest, a CryptoKit-verified stage/restore session, device information and the route matrix. No `public/app.js`, `Heidi.glb` or photo backdrop is copied into the app.
+`ios/` is an XcodeGen project. The target is native SwiftUI, not a WebView: four tabs (`Patches`, `Session`, `Device`, `Routes`), a native SceneKit stage that parses and renders the bundled Heidi GLB, the three photo backdrops, a patch library decoded from the bundled manifest, a CryptoKit-verified stage/restore session, device information and the route matrix. No `public/app.js` or web tree is copied into the app; the GLB and backdrop JPEGs are bundled as native resources.
 
 ```bash
 bash ios/stage-resources.sh
@@ -173,13 +175,13 @@ xcodegen generate
 open XNXXLoader.xcodeproj
 ```
 
-`stage-resources.sh` copies `public/patches/` and the hologram previews into `ios/XNXXLoader/Resources/` (generated, gitignored). Staging a package verifies its byte count and SHA-256 against the manifest before it enters the session; the session reads and verifies the bundled Ed25519 manifest itself, and re-checks every persisted id against the current signed manifest and bytes at launch. Restore removes a package. The app is iOS 16.0+.
+`stage-resources.sh` copies `public/patches/`, the hologram previews, `public/assets/heidi/Heidi.glb` and the three `public/assets/bg/*.jpg` backdrops into `ios/XNXXLoader/Resources/` (generated, gitignored). Staging a package verifies its byte count and SHA-256 against the manifest before it enters the session; Restore removes it, and the manifest is checked with the bundled Ed25519 key. The app is iOS 16.0+.
 
-`SandboxRouter` still returns a fail-closed `NullSandboxAccess`: the app reports the selected route and the container it would need, but never claims a write. The writer is a separate signed capability. CI runs an XCUITest that stages a package, terminates and relaunches the app, restores it, and walks all four tabs, and rejects any IPA that contains a web tree or WebKit symbols.
+`SandboxRouter` still returns a fail-closed `NullSandboxAccess`: the app reports the selected route and the container it would need, but never claims a write. The writer is a separate signed capability. CI runs an XCUITest that stages and restores a package and walks all four tabs, checks the native GLB and backdrop are in the IPA, and rejects any IPA that contains a web tree or WebKit symbols.
 
 ## Notes
 
-- The model is 59 MB. First paint is instant; the model appears when the GLB finishes parsing.
+- The model is 59 MB in both decks. The native app parses the GLB into SceneKit on a background queue and shows the stage when it is ready.
 - The backdrop is toggled from the eye button in the header. The choice is not persisted.
 - `Space` resumes auto-rotate after a drag.
 - The deck never writes to a game container. The Swift side exposes the route and a `SandboxAccess` protocol; the writer is a separate integration point, not part of this UI.
