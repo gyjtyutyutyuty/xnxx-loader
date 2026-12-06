@@ -355,7 +355,7 @@ private struct HeidiGLB {
         material.diffuse.wrapT = .clamp
         material.diffuse.mipFilter = .linear
         material.diffuse.magnificationFilter = .linear
-        material.diffuse.intensity = 0.84
+        material.diffuse.intensity = 0.5
         material.ambient.contents = UIColor(white: 0.06, alpha: 1)
         material.specular.contents = UIColor(white: 0.08, alpha: 1)
         material.shininess = 0.12
