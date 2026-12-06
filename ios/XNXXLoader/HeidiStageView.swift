@@ -14,7 +14,6 @@ struct HeidiModelView: View {
                     .allowsHitTesting(false)
             }
         }
-        .onAppear { store.loadIfNeeded() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Rotating 3D Heidi model")
     }
@@ -51,7 +50,7 @@ struct HeidiModelView: View {
 }
 
 private struct SceneKitStage: UIViewRepresentable {
-    let scene: SCNScene?
+    let scene: SCNScene
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -89,13 +88,8 @@ private struct SceneKitStage: UIViewRepresentable {
         private weak var model: SCNNode?
         private var resumeWork: DispatchWorkItem?
 
-        func attach(scene: SCNScene?, to view: SCNView) {
+        func attach(scene: SCNScene, to view: SCNView) {
             self.view = view
-            guard let scene else {
-                view.scene = nil
-                model = nil
-                return
-            }
             if let current = view.scene, current === scene { return }
 
             view.scene = scene

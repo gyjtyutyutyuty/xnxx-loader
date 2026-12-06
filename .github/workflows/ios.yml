@@ -101,14 +101,15 @@ jobs:
           UDID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/{print $2; exit}')
           mkdir -p out
           launch() {
+            local wait="${WAIT:-6}"
             xcrun simctl terminate "$UDID" dev.xnxx.loader 2>/dev/null || true
             xcrun simctl launch "$UDID" dev.xnxx.loader "$@" >/dev/null
-            sleep 20
+            sleep "$wait"
             xcrun simctl spawn "$UDID" launchctl list | grep 'dev.xnxx.loader' >/dev/null
           }
           launch -seedSession 1 -deckTab session
           xcrun simctl io "$UDID" screenshot out/tab-session.png
-          launch -deckTab patches -forceModel 1
+          WAIT=20 launch -deckTab patches
           xcrun simctl io "$UDID" screenshot out/tab-patches.png
           launch -deckTab device
           xcrun simctl io "$UDID" screenshot out/tab-device.png

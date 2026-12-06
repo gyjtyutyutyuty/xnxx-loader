@@ -40,11 +40,9 @@ final class HeidiModelStore: ObservableObject {
 
     func loadIfNeeded() {
         guard !started, scene == nil else { return }
-        let force = UserDefaults.standard.bool(forKey: "forceModel")
-        guard force || (
-            !UserDefaults.standard.bool(forKey: "selftest") &&
-            !UserDefaults.standard.bool(forKey: "skipModel")
-        ) else {
+        guard !UserDefaults.standard.bool(forKey: "selftest"),
+              !UserDefaults.standard.bool(forKey: "skipModel")
+        else {
             return
         }
         started = true
@@ -140,7 +138,7 @@ enum HeidiSceneBuilder {
         camera.zFar = 10
         camera.wantsHDR = true
         camera.wantsExposureAdaptation = false
-        camera.exposureOffset = -0.2
+        camera.exposureOffset = -0.08
 
         let cameraNode = SCNNode()
         cameraNode.name = cameraNodeName
@@ -250,12 +248,27 @@ private struct HeidiGLB {
             let accessors = json["accessors"] as? [[String: Any]],
             let bufferViews = json["bufferViews"] as? [[String: Any]],
             let meshes = json["meshes"] as? [[String: Any]],
+            meshes.count == 1,
             let firstMesh = meshes.first,
             let primitives = firstMesh["primitives"] as? [[String: Any]],
+            primitives.count == 1,
             let primitive = primitives.first,
             let attributeMap = primitive["attributes"] as? [String: Any]
         else {
-            throw HeidiModelError.malformed("no triangle primitive")
+            throw HeidiModelError.malformed("expected one triangle primitive")
+        }
+
+        // The bundled Tripo export has one untransformed node. Fail closed on
+        // anything richer instead of silently dropping node transforms.
+        if let nodes = json["nodes"] as? [[String: Any]] {
+            let transformed = nodes.contains { node in
+                ["matrix", "translation", "rotation", "scale"].contains {
+                    node[$0] != nil
+                }
+            }
+            guard !transformed else {
+                throw HeidiModelError.malformed("node transforms are not supported")
+            }
         }
 
         func attribute(_ name: String) -> Int? {
@@ -356,7 +369,7 @@ private struct HeidiGLB {
         material.diffuse.wrapT = .clamp
         material.diffuse.mipFilter = .linear
         material.diffuse.magnificationFilter = .linear
-        material.diffuse.intensity = 0.5
+        material.diffuse.intensity = 0.7
         material.ambient.contents = UIColor(white: 0.06, alpha: 1)
         material.specular.contents = UIColor(white: 0.08, alpha: 1)
         material.shininess = 0.12

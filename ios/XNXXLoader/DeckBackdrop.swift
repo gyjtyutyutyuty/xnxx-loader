@@ -19,14 +19,6 @@ enum DeckBackdrop: Int, CaseIterable, Identifiable {
         }
     }
 
-    var label: String {
-        switch self {
-        case .one: return "Backdrop 1"
-        case .two: return "Backdrop 2"
-        case .three: return "Backdrop 3"
-        }
-    }
-
     var next: DeckBackdrop {
         let all = Self.allCases
         return all[(rawValue + 1) % all.count]

@@ -151,9 +151,9 @@ struct PatchesView: View {
                         .scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .clipped()
-                        .saturation(0.92)
-                        .contrast(1.04)
-                        .brightness(-0.16)
+                        .saturation(0.95)
+                        .contrast(1.03)
+                        .brightness(-0.04)
                 } else {
                     LinearGradient(
                         colors: [DeckTheme.panel, Color.black],
@@ -164,9 +164,9 @@ struct PatchesView: View {
 
                 LinearGradient(
                     colors: [
-                        Color.black.opacity(0.58),
-                        Color.black.opacity(0.10),
-                        Color.black.opacity(0.94),
+                        Color.black.opacity(0.30),
+                        Color.black.opacity(0.03),
+                        Color.black.opacity(0.82),
                     ],
                     startPoint: .top,
                     endPoint: .bottom

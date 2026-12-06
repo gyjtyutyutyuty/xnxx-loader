@@ -5,6 +5,30 @@ final class DeckUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    func testModelStageOnNormalLaunch() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetSession", "1", "-deckTab", "patches"]
+        app.launch()
+
+        XCTAssertTrue(
+            app.staticTexts["MODEL · READY"].waitForExistence(timeout: 90),
+            "the normal launch never finished building the 3D stage"
+        )
+
+        let eye = app.buttons["Change backdrop"]
+        XCTAssertTrue(eye.waitForExistence(timeout: 10), "backdrop toggle missing")
+        eye.tap()
+
+        let stage = app.otherElements["Rotating 3D Heidi model"]
+        XCTAssertTrue(stage.waitForExistence(timeout: 10), "3D stage is not accessible")
+        let start = stage.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(
+            forDuration: 0.1,
+            thenDragTo: start.withOffset(CGVector(dx: -80, dy: 0))
+        )
+        XCTAssertTrue(app.staticTexts["MODEL · READY"].exists)
+    }
+
     func testStageRestoreAndTabs() throws {
         let app = XCUIApplication()
         app.launchArguments = [
