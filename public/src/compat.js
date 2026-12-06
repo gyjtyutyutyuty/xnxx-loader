@@ -66,15 +66,15 @@ const ROUTES = [
   },
   {
     id: "none",
-    range: "27.4 +",
+    range: "27.3 beta 2 (24C5049d) +",
     chain: "no local chain",
     sandbox: "—",
     container: "none",
     group: "—",
     status: "unsupported",
-    builds: "—",
+    builds: "24C5049d and later",
     note:
-      "Past 27.3 the deck stays read-only: it lists packages and build data but never claims a container write.",
+      "Apple patched worse_query in 27.3 beta 2 (build 24C5049d). That build and every later one stay read-only: the deck lists packages and build data but never claims a container write.",
     test: (v) => v.major >= 27 && !(v.major === 27 && v.minor <= 3),
   },
 ];
@@ -88,6 +88,11 @@ const MAJORS = [12, 13, 14, 15, 16, 17, 18, 26, 27];
 const LATEST = { major: 27, minor: 3, patch: 0 };
 
 const EXPERIMENTAL = { major: 27, minor: 3, patch: 0 };
+
+// Apple patched worse_query in 27.3 beta 2 (build 24C5049d). Build numbers
+// inside one version train sort lexicographically, so beta 1 (24C5037i) sorts
+// before the patched beta 2 (24C5049d).
+export const WALL_BUILD = "24C5049d";
 
 const REPRESENTATIVE = {
   checkm8: { major: 14, minor: 8, patch: 1 },
@@ -105,7 +110,6 @@ export function representative(id) {
 export function majors() {
   return MAJORS.slice();
 }
-
 export function minorsFor(major) {
   const max = MINORS[major] ?? 0;
   return Array.from({ length: max + 1 }, (_, i) => i);
@@ -119,9 +123,15 @@ export function latest() {
   return { ...LATEST };
 }
 
-export function resolve(version) {
+export function isAtOrPastWall(build) {
+  if (typeof build !== "string") return false;
+  const trimmed = build.trim().toLowerCase();
+  return trimmed.length > 0 && trimmed >= WALL_BUILD;
+}
+
+export function resolve(version, build) {
   const v = normalize(version);
-  const route = ROUTES.find((entry) => entry.test(v)) ?? ROUTES[ROUTES.length - 1];
+  let route = ROUTES.find((entry) => entry.test(v)) ?? ROUTES[ROUTES.length - 1];
   let status = route.status;
   let chain = route.chain;
   let note = route.note;
@@ -135,6 +145,15 @@ export function resolve(version) {
     status = "experimental";
     note =
       "27.3.0 build 24C5037i is the experimental edge. The route works, the build is not in the verified set.";
+  }
+  if (route.id === "worse_query" && isAtOrPastWall(build)) {
+    route = ROUTES.find((entry) => entry.id === "none") ?? route;
+    status = "unsupported";
+    chain = "no local chain";
+    note =
+      "Apple patched worse_query in 27.3 beta 2 (build " +
+      WALL_BUILD +
+      "). This build and every later one have no local chain.";
   }
   if (v.major < 12) {
     status = "unsupported";

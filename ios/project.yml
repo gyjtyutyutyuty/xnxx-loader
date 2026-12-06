@@ -21,6 +21,7 @@ targets:
         excludes:
           - Web
           - Info.plist
+          - XNXXLoader.entitlements
       - path: XNXXLoader/Web
         type: folder
         buildPhase: resources
@@ -29,6 +30,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.xnxx.loader
         PRODUCT_NAME: XNXX Loader
         INFOPLIST_FILE: XNXXLoader/Info.plist
+        CODE_SIGN_ENTITLEMENTS: XNXXLoader/XNXXLoader.entitlements
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
