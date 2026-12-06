@@ -139,7 +139,8 @@ enum HeidiSceneBuilder {
         camera.zNear = 0.01
         camera.zFar = 10
         camera.wantsHDR = true
-        camera.exposureOffset = -0.55
+        camera.wantsExposureAdaptation = false
+        camera.exposureOffset = -0.2
 
         let cameraNode = SCNNode()
         cameraNode.name = cameraNodeName
