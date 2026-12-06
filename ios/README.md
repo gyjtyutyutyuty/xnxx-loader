@@ -40,7 +40,7 @@ Staging a package reads it from the bundle, compares its byte count with the man
 | `XNXXLoader/DeviceView.swift` | Native device and manifest information |
 | `XNXXLoader/RoutesView.swift` | Sandbox route matrix |
 | `XNXXLoader/HeidiModel.swift` | Bundled GLB parser, SceneKit geometry, camera, lights and floor rings |
-| `XNXXLoader/HeidiStageView.swift` | Native SceneKit view, drag rotation, idle sway and loading state |
+| `XNXXLoader/HeidiStageView.swift` | Native SceneKit view, drag rotation, slow auto-orbit and loading state |
 | `XNXXLoader/DeckBackdrop.swift` | Three bundled photo backdrops, cached |
 | `XNXXLoader/DeckStore.swift` | Manifest store, Ed25519 state, preview thumbnails |
 | `XNXXLoader/DeckSupport.swift` | Toasts, byte formatting and haptics |

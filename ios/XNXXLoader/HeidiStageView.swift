@@ -101,7 +101,7 @@ private struct SceneKitStage: UIViewRepresentable {
                 withName: HeidiSceneBuilder.modelNodeName,
                 recursively: true
             )
-            startSway()
+            startOrbit()
         }
 
         @objc func handlePan(_ gesture: UIPanGestureRecognizer) {
@@ -110,13 +110,13 @@ private struct SceneKitStage: UIViewRepresentable {
             switch gesture.state {
             case .began:
                 resumeWork?.cancel()
-                model.removeAction(forKey: "sway")
+                model.removeAction(forKey: "orbit")
             case .changed:
                 let translation = gesture.translation(in: view)
                 model.eulerAngles.y += Float(translation.x) * 0.010
                 gesture.setTranslation(.zero, in: view)
             case .ended, .cancelled, .failed:
-                scheduleSway()
+                scheduleOrbit()
             default:
                 break
             }
@@ -133,25 +133,25 @@ private struct SceneKitStage: UIViewRepresentable {
             return abs(velocity.x) > abs(velocity.y)
         }
 
-        private func scheduleSway() {
+        private func scheduleOrbit() {
             resumeWork?.cancel()
-            let work = DispatchWorkItem { [weak self] in self?.startSway() }
+            let work = DispatchWorkItem { [weak self] in self?.startOrbit() }
             resumeWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: work)
         }
 
-        private func startSway() {
+        private func startOrbit() {
             guard let model else { return }
-            model.removeAction(forKey: "sway")
+            model.removeAction(forKey: "orbit")
 
-            let right = SCNAction.rotateBy(x: 0, y: 0.30, z: 0, duration: 6)
-            right.timingMode = .easeInEaseOut
-            let left = SCNAction.rotateBy(x: 0, y: -0.60, z: 0, duration: 12)
-            left.timingMode = .easeInEaseOut
-            let back = SCNAction.rotateBy(x: 0, y: 0.30, z: 0, duration: 6)
-            back.timingMode = .easeInEaseOut
-            let sequence = SCNAction.sequence([right, left, back])
-            model.runAction(.repeatForever(sequence), forKey: "sway")
+            let turn = SCNAction.rotateBy(
+                x: 0,
+                y: CGFloat.pi * 2,
+                z: 0,
+                duration: 90
+            )
+            turn.timingMode = .linear
+            model.runAction(.repeatForever(turn), forKey: "orbit")
         }
     }
 }

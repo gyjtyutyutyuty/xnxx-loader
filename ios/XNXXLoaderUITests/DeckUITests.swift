@@ -17,7 +17,13 @@ final class DeckUITests: XCTestCase {
 
         let eye = app.buttons["Change backdrop"]
         XCTAssertTrue(eye.waitForExistence(timeout: 10), "backdrop toggle missing")
+        let initialBackdrop = eye.value as? String
+        XCTAssertNotNil(initialBackdrop, "backdrop has no accessibility value")
         eye.tap()
+
+        let changed = NSPredicate(format: "value != %@", initialBackdrop ?? "")
+        expectation(for: changed, evaluatedWith: eye)
+        waitForExpectations(timeout: 5)
 
         let stage = app.otherElements["Rotating 3D Heidi model"]
         XCTAssertTrue(stage.waitForExistence(timeout: 10), "3D stage is not accessible")

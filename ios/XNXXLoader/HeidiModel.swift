@@ -40,11 +40,13 @@ final class HeidiModelStore: ObservableObject {
 
     func loadIfNeeded() {
         guard !started, scene == nil else { return }
+        #if DEBUG
         guard !UserDefaults.standard.bool(forKey: "selftest"),
               !UserDefaults.standard.bool(forKey: "skipModel")
         else {
             return
         }
+        #endif
         started = true
         state = .loading
 
@@ -83,6 +85,7 @@ enum HeidiSceneBuilder {
         scene.rootNode.addChildNode(model)
 
         addFloor(to: scene)
+        addContactShadow(to: scene)
         addCamera(to: scene)
         addLights(to: scene)
         return scene
@@ -124,6 +127,48 @@ enum HeidiSceneBuilder {
         let haloNode = SCNNode(geometry: halo)
         haloNode.position = SCNVector3(0, -0.004, 0)
         scene.rootNode.addChildNode(haloNode)
+    }
+
+    private static func addContactShadow(to scene: SCNScene) {
+        let size = CGSize(width: 128, height: 128)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let colors = [
+                UIColor.black.withAlphaComponent(0.55).cgColor,
+                UIColor.clear.cgColor,
+            ] as CFArray
+            let locations: [CGFloat] = [0, 1]
+            guard let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: colors,
+                locations: locations
+            ) else {
+                return
+            }
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            context.cgContext.drawRadialGradient(
+                gradient,
+                startCenter: center,
+                startRadius: 1,
+                endCenter: center,
+                endRadius: size.width / 2,
+                options: []
+            )
+        }
+
+        let plane = SCNPlane(width: 0.46, height: 0.30)
+        let material = SCNMaterial()
+        material.lightingModel = .constant
+        material.diffuse.contents = image
+        material.transparency = 0.85
+        material.isDoubleSided = true
+        material.writesToDepthBuffer = false
+        material.blendMode = .alpha
+        plane.materials = [material]
+
+        let node = SCNNode(geometry: plane)
+        node.eulerAngles.x = -Float.pi / 2
+        node.position = SCNVector3(0, -0.003, 0)
+        scene.rootNode.addChildNode(node)
     }
 
     private static func addCamera(to scene: SCNScene) {
@@ -308,7 +353,9 @@ private struct HeidiGLB {
             bin: bin
         )
 
-        guard positions.components == 3,
+        guard positions.count == normals.count,
+              positions.count == uvs.count,
+              positions.components == 3,
               normals.components == 3,
               uvs.components == 2,
               positions.componentSize == 4,
@@ -369,6 +416,7 @@ private struct HeidiGLB {
         material.diffuse.wrapT = .clamp
         material.diffuse.mipFilter = .linear
         material.diffuse.magnificationFilter = .linear
+        material.diffuse.maxAnisotropy = 8
         material.diffuse.intensity = 0.7
         material.ambient.contents = UIColor(white: 0.06, alpha: 1)
         material.specular.contents = UIColor(white: 0.08, alpha: 1)

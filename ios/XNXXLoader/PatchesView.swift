@@ -132,6 +132,7 @@ struct PatchesView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Change backdrop")
+            .accessibilityValue("Backdrop \(backdrop.rawValue + 1)")
             .padding(.top, 12)
             .padding(.trailing, 14)
         }
