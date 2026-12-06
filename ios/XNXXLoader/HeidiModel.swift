@@ -91,18 +91,18 @@ enum HeidiSceneBuilder {
     }
 
     private static func addFloor(to scene: SCNScene) {
-        let disc = SCNCylinder(radius: 0.42, height: 0.004)
+        let disc = SCNCylinder(radius: 0.50, height: 0.004)
         disc.radialSegmentCount = 90
         let discMaterial = SCNMaterial()
         discMaterial.lightingModel = .constant
         discMaterial.diffuse.contents = UIColor(red: 0.026, green: 0.026, blue: 0.034, alpha: 1)
-        discMaterial.transparency = 0.74
+        discMaterial.transparency = 0.86
         disc.materials = [discMaterial]
         let discNode = SCNNode(geometry: disc)
         discNode.position = SCNVector3(0, -0.009, 0)
         scene.rootNode.addChildNode(discNode)
 
-        let ring = SCNTorus(ringRadius: 0.42, pipeRadius: 0.0018)
+        let ring = SCNTorus(ringRadius: 0.50, pipeRadius: 0.0018)
         ring.ringSegmentCount = 120
         ring.pipeSegmentCount = 8
         let ringMaterial = SCNMaterial()
@@ -114,7 +114,7 @@ enum HeidiSceneBuilder {
         ringNode.position = SCNVector3(0, -0.004, 0)
         scene.rootNode.addChildNode(ringNode)
 
-        let halo = SCNTorus(ringRadius: 0.53, pipeRadius: 0.0009)
+        let halo = SCNTorus(ringRadius: 0.60, pipeRadius: 0.0009)
         halo.ringSegmentCount = 120
         halo.pipeSegmentCount = 6
         let haloMaterial = SCNMaterial()
@@ -130,7 +130,7 @@ enum HeidiSceneBuilder {
 
     private static func addCamera(to scene: SCNScene) {
         let focus = SCNNode()
-        focus.position = SCNVector3(0, 0.42, 0)
+        focus.position = SCNVector3(0, 0.48, 0)
         scene.rootNode.addChildNode(focus)
 
         let camera = SCNCamera()
@@ -139,12 +139,12 @@ enum HeidiSceneBuilder {
         camera.zNear = 0.01
         camera.zFar = 10
         camera.wantsHDR = true
-        camera.exposureOffset = -0.62
+        camera.exposureOffset = -0.55
 
         let cameraNode = SCNNode()
         cameraNode.name = cameraNodeName
         cameraNode.camera = camera
-        cameraNode.position = SCNVector3(0, 0.58, 1.95)
+        cameraNode.position = SCNVector3(0, 0.60, 2.45)
         cameraNode.constraints = [SCNLookAtConstraint(target: focus)]
         scene.rootNode.addChildNode(cameraNode)
     }
@@ -355,8 +355,8 @@ private struct HeidiGLB {
         material.diffuse.wrapT = .clamp
         material.diffuse.mipFilter = .linear
         material.diffuse.magnificationFilter = .linear
-        material.diffuse.intensity = 1.0
-        material.ambient.contents = UIColor(white: 0.34, alpha: 1)
+        material.diffuse.intensity = 0.84
+        material.ambient.contents = UIColor(white: 0.06, alpha: 1)
         material.specular.contents = UIColor(white: 0.08, alpha: 1)
         material.shininess = 0.12
         if let texture = imageData(json: json, views: bufferViews, bin: bin) {
