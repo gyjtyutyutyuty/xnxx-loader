@@ -16,7 +16,8 @@ npm run dev        # builds public/app.js, serves http://localhost:5173
 
 `npm run dev` starts `tools/serve.mjs`, a zero-dependency static server with the right MIME types for `.glb` and `.xpatch`. Opening `public/index.html` through `file://` will not work: the bundle and the model need HTTP.
 
-`npm run build` only regenerates `public/app.js`. Run it after editing anything under `public/src/`.
+`npm run build` only regenerates `public/app.js`.
+Run it after editing anything under `public/src/`.
 
 ## What is inside
 
@@ -51,9 +52,9 @@ npm run dev        # builds public/app.js, serves http://localhost:5173
 | 17.0 – 18.7.x | kexploit_opa334 + sandbox_escape | kernel task · container grant | verified |
 | 26.0 – 26.6.x | bad_query | MCM sandbox grant | verified |
 | 26.7 – 27.3 | worse_query | App Group sandbox grant | verified |
-| 27.4 + | no local chain | — | read-only |
+| 27.3 beta 2 (24C5049d) + | no local chain | — | read-only |
 
-`18.7.2` and later are marked unverified on device. `27.3.0` build `24C5037i` is marked experimental. The resolver lives in one place per platform: `public/src/compat.js` and `ios/XNXXLoader/ExploitCompatibility.swift`. Keep them in sync when the table changes.
+`18.7.2` and later are marked unverified on device. `27.3.0` build `24C5037i` is marked experimental. Apple patched worse_query in `27.3` beta 2 (build `24C5049d`): that build and every later one resolve to `no local chain`, so the read-only edge is a build number, not a `27.4` version bump. The resolver lives in one place per platform: `public/src/compat.js` and `ios/XNXXLoader/ExploitCompatibility.swift`. Both take the build number next to the version; keep them in sync when the table changes.
 
 ## Patch format
 
@@ -74,7 +75,6 @@ AAD    "XNXXPATCH/v2/payload/<PACKAGE-UUID>"
 ```
 
 The payload is a binary plist with `project` (bundle IDs, directories, rules) and `replacementDigests`.
-
 All 17 packages are re-sealed from source containers under `tools/sources/`; each build assigns a fresh package UUID, the right bundle ID and a fresh content key. The eight FF Normal antenna packages and the five hologram packages carry `com.dts.freefireth`; the four MAX antenna packages carry `com.dts.freefiremax`. Set `HOLO_BUNDLE=com.dts.freefiremax` before `npm run patches` to build the hologram set for MAX instead. The hologram payload replaces
 
 ```
@@ -104,7 +104,6 @@ Defaults:
 - bundle `com.dts.freefireth`, directories created down to `gameassetbundles`
 
 Options: `--as <filename>` to force the target name, `--target <path>` for a different file inside that directory, `--bundle com.dts.freefiremax` for the MAX app, `--preview <image>` to copy art into `public/assets/holo`, `--out <dir>`.
-
 `--add` appends the package to the manifest, re-signs it and prints the rebuild step:
 
 ```bash
@@ -117,18 +116,17 @@ A rule replaces a file, not a directory: the target is always the bundle file in
 ## Patch session
 
 The Arm switch is the activation path. Before a card changes state the deck fetches the `.xpatch`, compares the byte count with the manifest, computes SHA-256 with WebCrypto and only then stores the package id in `localStorage` under `xnxx.loader.active.v1`. A failed check leaves the card unarmed and shows the reason in the toast. Restore clears the set and repaints every card.
-
 The session bar above the feeds shows the armed count, the verified byte total and a meter. On the iOS side `PatchSession.swift` runs the same size + SHA-256 check with CryptoKit and persists the set in `UserDefaults` under the same key. The web and native surfaces do not share storage; they share the rule.
 
 ## Motion
 
 Pointer light follows the cursor across panels and cards; cards tilt up to 5° and lift on hover, buttons ripple from the press point, and armed cards run a conic comet ring. The camera drifts with the pointer, the model breathes, the aurora layer rotates behind the photos, and a 4.5% film grain sits over the whole deck.
-
 All of it is guarded: `prefers-reduced-motion` kills the animations, and coarse pointers get no tilt or spotlight. Nothing runs on a timer that can outlive the page.
 
 ## Two feeds
 
-The library holds two independent scrolling feeds, one per game: `FF MAX` (4 antenna) and `FF NORMAL` (8 antenna + 5 hologram). Each feed has its own count, scroll position and fade edge. Cards are rendered per scope, so a package never appears in the wrong lane.
+The library holds two independent scrolling feeds, one per game: `FF MAX` (4 antenna) and `FF NORMAL` (8 antenna + 5 hologram).
+Each feed has its own count, scroll position and fade edge. Cards are rendered per scope, so a package never appears in the wrong lane.
 
 ## Remote feed
 
@@ -140,7 +138,6 @@ The deck can pull the manifest and packages from a Cloudflare Worker instead of 
 ```
 
 `npm run sign` signs `manifest.json` and writes the key into the tag. On load the deck fetches `manifest.json`, verifies the signature over the exact bytes, then arms packages from `<feed>/patches/<file>`. A bad signature, a non-https origin, a timeout or a 404 drops back to the bundled manifest and the footer reads `feed · local`. A verified feed reads `feed · live · signed`.
-
 The worker and upload steps live in `cloudflare/` (`npm run feed:upload`). The private key stays in `tools/keys/` and is gitignored.
 
 ## Security
@@ -158,9 +155,10 @@ The worker and upload steps live in `cloudflare/` (`npm run feed:upload`). The p
 npm run verify
 ```
 
-Walks every selectable iOS build (12.0 through 27.4, every minor and patch), asserts the resolved chain, boundary states (18.7.2 unverified, 27.3.0 experimental, 27.4 read-only), round-trips every matrix row, checks the manifest against the files on disk, verifies the Ed25519 signature, opens all 17 sealed containers with AES-256-GCM and the AAD, and compares the Swift route table against the JS one. 7732 checks.
+Walks every selectable iOS build (12.0 through 27.4, every minor and patch), asserts the resolved chain, boundary states (18.7.2 unverified, 27.3.0 experimental, 27.3 beta 2 and later read-only), round-trips every matrix row, checks the manifest against the files on disk, verifies the Ed25519 signature, opens all 17 sealed containers with AES-256-GCM and the AAD, and compares the Swift route table against the JS one. 7732 checks.
 
-`.github/workflows/verify.yml` runs the same two commands on every push. Private repositories need Actions minutes on the account; until then the workflow has no runner and fails immediately, while `npm run verify` stays green locally.
+`.github/workflows/verify.yml` runs the same two commands on every push.
+Private repositories need Actions minutes on the account; until then the workflow has no runner and fails immediately, while `npm run verify` stays green locally.
 
 ## iOS shell
 
@@ -180,6 +178,8 @@ cp -R public ios/XNXXLoader/Web
 ```
 
 The shell is iOS 16.0+. It reads the model from the bundle. Patches come from the bundle unless a feed origin is set in `index.html`; when one is set, the WebView fetches it over https under the same signature and SHA-256 checks as the browser.
+
+The target carries an App Group entitlement (`group.dev.xnxx.loader`) from the start: worse_query grants access through the app's group container, so the signer has to keep that entitlement, and the sources can be linked in later without another project change.
 
 ## Notes
 
