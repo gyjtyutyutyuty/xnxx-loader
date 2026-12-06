@@ -11,7 +11,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -105,6 +105,8 @@ for (const entry of routes()) {
 }
 
 equal(minorsFor(27).includes(4), true, "27.4 selectable");
+equal(minorsFor(12).at(-1), 5, "iOS 12 covers 12.5");
+equal(resolve({ major: 12, minor: 5, patch: 7 }).id, "checkm8", "12.5.7 route");
 equal(latest().major, 27, "latest major");
 equal(latest().minor, 3, "latest minor");
 
@@ -114,7 +116,25 @@ const manifestPath = path.join(ROOT, "public/patches/manifest.json");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const packages = manifest.packages ?? [];
 
-equal(packages.length, 17, "package count");
+/* The twelve antenna packages are the fixed product set. The five holograms
+   are shipped too, but make_shader_patch.py --add may extend the library, so
+   extra entries are allowed as long as every package passes the loop below. */
+const ANTENNA = [
+  ["ffmx-pecho-antena", "FF MAX"],
+  ["ffmx-head-antena", "FF MAX"],
+  ["ffmx-drag-antena", "FF MAX"],
+  ["ffmx-neck-antena", "FF MAX"],
+  ["ffn-pecho", "FF NORMAL"],
+  ["ffn-cuello", "FF NORMAL"],
+  ["ffn-drag", "FF NORMAL"],
+  ["ffn-balas", "FF NORMAL"],
+  ["ffn-pecho-fix", "FF NORMAL"],
+  ["ffn-cuello-fix", "FF NORMAL"],
+  ["ffn-drag-fix", "FF NORMAL"],
+  ["ffn-balas-fix", "FF NORMAL"],
+];
+const HOLOGRAMS = ["holo-calavera", "holo-fuego", "holo-halowen", "holo-sangre", "holo-verde"];
+
 equal(new Set(packages.map((p) => p.id)).size, packages.length, "unique package ids");
 equal(new Set(packages.map((p) => p.packageID)).size, packages.length, "unique package ids (sealed)");
 
@@ -146,10 +166,38 @@ for (const pkg of packages) {
   }
 }
 
-equal(scopeCount["FF MAX"], 4, "FF MAX count");
-equal(scopeCount["FF NORMAL"], 13, "FF NORMAL count");
+const byId = new Map(packages.map((pkg) => [pkg.id, pkg]));
+for (const [id, scope] of ANTENNA) {
+  check(byId.get(id)?.scope === scope, `${id} present in ${scope}`);
+}
+
+/* HOLO_BUNDLE=com.dts.freefiremax moves every hologram to FF MAX, so the
+   scope is required to be uniform rather than fixed to FF NORMAL. */
+const holos = packages.filter((pkg) => HOLOGRAMS.includes(pkg.id));
+equal(holos.length, HOLOGRAMS.length, "hologram count");
+equal(new Set(holos.map((pkg) => pkg.scope)).size, 1, "hologram scope");
+check(packages.length >= ANTENNA.length + HOLOGRAMS.length, "package count");
+
 check(Array.isArray(manifest.games) && manifest.games.length === 2, "manifest games");
 equal(manifest.schema, 2, "manifest schema");
+
+const bundleManifestPath = path.join(ROOT, "public/patches/manifest.js");
+let bundledManifest = null;
+if (existsSync(bundleManifestPath)) {
+  try {
+    bundledManifest = JSON.parse(
+      readFileSync(bundleManifestPath, "utf8")
+        .replace(/^export const MANIFEST = /, "")
+        .replace(/;\s*$/, "")
+    );
+  } catch {
+    /* reported below */
+  }
+}
+check(
+  bundledManifest !== null && JSON.stringify(bundledManifest) === JSON.stringify(manifest),
+  "manifest.js matches manifest.json"
+);
 
 /* ---------- 3. markup ---------- */
 
@@ -180,6 +228,9 @@ if (existsSync(sigPath) && existsSync(pubPath)) {
   const bytes = readFileSync(manifestPath);
   const ok = verifyEd25519(null, bytes, key, signature);
   check(ok, "manifest signature");
+
+  const embedded = /<meta name="xnxx-feed-key" content="([^"]*)"/.exec(html)?.[1];
+  equal(embedded, readFileSync(pubPath, "utf8").trim(), "embedded feed key matches manifest.pub");
 
   const tampered = Buffer.from(bytes);
   tampered[tampered.length - 2] ^= 0x01;
@@ -227,6 +278,74 @@ for (const entry of routes()) {
 check(swift.includes("version.patch >= 2"), "swift 18.7.2 boundary");
 check(swift.includes("version.minor == 3, version.patch == 0"), "swift 27.3.0 boundary");
 
+/* ---------- 4b. native app ---------- */
+
+const nativeRoot = path.join(ROOT, "ios/XNXXLoader");
+const appSwift = readFileSync(path.join(nativeRoot, "App.swift"), "utf8");
+check(appSwift.includes("RootView()"), "native app launches RootView");
+check(!existsSync(path.join(nativeRoot, "WebShell.swift")), "WKWebView shell removed");
+
+const rootViewSwift = readFileSync(path.join(nativeRoot, "RootView.swift"), "utf8");
+check(rootViewSwift.includes("TabView("), "native TabView");
+check((rootViewSwift.match(/\.tabItem/g) ?? []).length === 4, "native tab count");
+for (const tab of ["patches", "session", "device", "routes"]) {
+  check(rootViewSwift.includes(`DeckTab.${tab}`), `native tab ${tab}`);
+}
+
+const nativeSwiftFiles = readdirSync(nativeRoot).filter((name) => name.endsWith(".swift"));
+const nativeSource = nativeSwiftFiles
+  .map((name) => readFileSync(path.join(nativeRoot, name), "utf8"))
+  .join("\n");
+check(!nativeSource.includes("import WebKit"), "native target has no WebKit");
+check(!nativeSource.includes("WKWebView"), "native target has no WKWebView");
+
+const patchLibrarySwift = readFileSync(path.join(nativeRoot, "PatchLibrary.swift"), "utf8");
+check(!patchLibrarySwift.includes("Web/patches"), "native library uses bundled patches");
+check(patchLibrarySwift.includes("Curve25519.Signing"), "native manifest signature check");
+check(patchLibrarySwift.includes("static func verifyPackage"), "native package verifier");
+
+const patchSessionSwift = readFileSync(path.join(nativeRoot, "PatchSession.swift"), "utf8");
+check(patchSessionSwift.includes("PatchLibrary.verifySignature"), "native session verifies the manifest itself");
+check(!patchSessionSwift.includes("signature: ManifestSignature"), "staging takes no caller-supplied signature");
+check(patchSessionSwift.includes("func reconcile"), "native launch revalidation");
+check(patchSessionSwift.includes("func restore("), "native per-package restore");
+check(patchSessionSwift.includes("func restoreAll"), "native restore all");
+
+const selfTestSwift = readFileSync(path.join(nativeRoot, "SelfTest.swift"), "utf8");
+check(selfTestSwift.includes("report.routeChecks = routeChecks.count"), "native route boundary checks");
+check(selfTestSwift.includes("tampered[0] ^= 0xFF"), "native tampered-manifest check");
+check(selfTestSwift.includes("stale.reconcile()"), "native reconcile self-test");
+
+const deckUITests = readFileSync(
+  path.join(ROOT, "ios/XNXXLoaderUITests/DeckUITests.swift"),
+  "utf8"
+);
+check(deckUITests.includes("app.terminate()"), "native relaunch persistence test");
+check(deckUITests.includes("Restore PECHO ANTENA"), "native stage/restore UI test");
+
+for (const file of ["DeckBackdrop.swift", "HeidiModel.swift", "HeidiStageView.swift"]) {
+  check(existsSync(path.join(nativeRoot, file)), `native ${file}`);
+}
+const heidiModelSwift = readFileSync(path.join(nativeRoot, "HeidiModel.swift"), "utf8");
+check(heidiModelSwift.includes("SCNGeometrySource"), "native GLB to SceneKit geometry");
+check(heidiModelSwift.includes("0x46546C67"), "native GLB magic check");
+check(heidiModelSwift.includes("Heidi.glb"), "native GLB path");
+const heidiStageSwift = readFileSync(path.join(nativeRoot, "HeidiStageView.swift"), "utf8");
+check(heidiStageSwift.includes("SCNView"), "native SceneKit stage");
+check(deckUITests.includes("-skipModel"), "native UI test skips 3D for hit testing");
+
+const stageScript = readFileSync(path.join(ROOT, "ios/stage-resources.sh"), "utf8");
+check(stageScript.includes("assets/heidi"), "native GLB resource staging");
+check(stageScript.includes("assets/bg"), "native backdrop resource staging");
+
+const projectYml = readFileSync(path.join(ROOT, "ios/project.yml"), "utf8");
+check(projectYml.includes("XNXXLoader/Resources/patches"), "native patch resources");
+check(projectYml.includes("XNXXLoader/Resources/assets"), "native preview resources");
+check(!projectYml.includes("XNXXLoader/Web"), "web tree not in native target");
+check(projectYml.includes("bundle.ui-testing"), "native UI test target");
+check(existsSync(path.join(ROOT, "ios/stage-resources.sh")), "native resource stage script");
+check(existsSync(path.join(ROOT, "ios/XNXXLoaderUITests/DeckUITests.swift")), "native UI test file");
+
 /* ---------- 5. bundle ---------- */
 
 const bundle = path.join(ROOT, "public/app.js");
@@ -237,6 +356,18 @@ if (existsSync(bundle)) {
     execFileSync(process.execPath, ["--check", bundle], { stdio: "pipe" });
   } catch (error) {
     fails.push(`app.js syntax: ${error.stderr?.toString().trim() ?? error.message}`);
+  }
+  const source = readFileSync(bundle, "utf8");
+  const stale = packages.filter((pkg) => !source.includes(pkg.sha256)).map((pkg) => pkg.id);
+  check(stale.length === 0, `app.js is stale, run npm run build (missing ${stale.join(", ")})`);
+  if (existsSync(bundleManifestPath)) {
+    const manifestDigest = createHash("sha256")
+      .update(readFileSync(bundleManifestPath))
+      .digest("hex");
+    check(
+      source.includes(`xnxx-manifest-digest: ${manifestDigest}`),
+      "app.js is stale, run npm run build (manifest digest mismatch)"
+    );
   }
 }
 
@@ -263,4 +394,5 @@ if (fails.length) {
 console.log(`\n${checks} checks passed`);
 console.log(`  routes     ${majors().length} majors, ${covered.size} chains, ${formatVersion(latest())} latest`);
 console.log(`  packages   ${packages.length} (${scopeCount["FF MAX"]} MAX, ${scopeCount["FF NORMAL"]} NORMAL), ${(bytes / 1024 / 1024).toFixed(2)} MB`);
-console.log(`  feeds      cards-max, cards-normal`);
+  console.log(`  native     4 tabs, ${nativeSwiftFiles.length} Swift files, no WebKit`);
+  console.log(`  feeds      cards-max, cards-normal`);
