@@ -79,8 +79,8 @@ enum HeidiSceneBuilder {
 
         let model = SCNNode(geometry: geometry)
         model.name = modelNodeName
-        // The Tripo export faces +Z; a quarter turn gives the old side profile.
-        model.eulerAngles = SCNVector3(0, Float.pi / 2 - 0.08, 0)
+        // The Tripo export faces +Z; a quarter turn gives the old left profile.
+        model.eulerAngles = SCNVector3(0, -Float.pi / 2 + 0.08, 0)
         model.castsShadow = false
         scene.rootNode.addChildNode(model)
 
@@ -95,7 +95,8 @@ enum HeidiSceneBuilder {
         disc.radialSegmentCount = 90
         let discMaterial = SCNMaterial()
         discMaterial.lightingModel = .constant
-        discMaterial.diffuse.contents = UIColor(red: 0.026, green: 0.026, blue: 0.034, alpha: 0.92)
+        discMaterial.diffuse.contents = UIColor(red: 0.026, green: 0.026, blue: 0.034, alpha: 1)
+        discMaterial.transparency = 0.74
         disc.materials = [discMaterial]
         let discNode = SCNNode(geometry: disc)
         discNode.position = SCNVector3(0, -0.009, 0)
@@ -129,7 +130,7 @@ enum HeidiSceneBuilder {
 
     private static func addCamera(to scene: SCNScene) {
         let focus = SCNNode()
-        focus.position = SCNVector3(0, 0.49, 0)
+        focus.position = SCNVector3(0, 0.42, 0)
         scene.rootNode.addChildNode(focus)
 
         let camera = SCNCamera()
@@ -138,12 +139,12 @@ enum HeidiSceneBuilder {
         camera.zNear = 0.01
         camera.zFar = 10
         camera.wantsHDR = true
-        camera.exposureOffset = -0.45
+        camera.exposureOffset = -0.62
 
         let cameraNode = SCNNode()
         cameraNode.name = cameraNodeName
         cameraNode.camera = camera
-        cameraNode.position = SCNVector3(0, 0.49, 1.95)
+        cameraNode.position = SCNVector3(0, 0.58, 1.95)
         cameraNode.constraints = [SCNLookAtConstraint(target: focus)]
         scene.rootNode.addChildNode(cameraNode)
     }
@@ -152,7 +153,7 @@ enum HeidiSceneBuilder {
         let ambient = SCNLight()
         ambient.type = .ambient
         ambient.color = UIColor(red: 0.36, green: 0.31, blue: 0.36, alpha: 1)
-        ambient.intensity = 300
+        ambient.intensity = 240
         let ambientNode = SCNNode()
         ambientNode.light = ambient
         scene.rootNode.addChildNode(ambientNode)
@@ -160,7 +161,7 @@ enum HeidiSceneBuilder {
         let key = SCNLight()
         key.type = .directional
         key.color = UIColor(white: 1.0, alpha: 1)
-        key.intensity = 560
+        key.intensity = 400
         let keyNode = SCNNode()
         keyNode.light = key
         keyNode.position = SCNVector3(-2.0, 2.4, 2.6)
@@ -169,7 +170,7 @@ enum HeidiSceneBuilder {
         let pinkRim = SCNLight()
         pinkRim.type = .directional
         pinkRim.color = UIColor(red: 1.0, green: 0.180, blue: 0.494, alpha: 1)
-        pinkRim.intensity = 380
+        pinkRim.intensity = 260
         let pinkNode = SCNNode()
         pinkNode.light = pinkRim
         pinkNode.position = SCNVector3(-2.2, 1.0, -1.8)
@@ -178,7 +179,7 @@ enum HeidiSceneBuilder {
         let orangeRim = SCNLight()
         orangeRim.type = .directional
         orangeRim.color = UIColor(red: 1.0, green: 0.416, blue: 0.0, alpha: 1)
-        orangeRim.intensity = 440
+        orangeRim.intensity = 320
         let orangeNode = SCNNode()
         orangeNode.light = orangeRim
         orangeNode.position = SCNVector3(2.1, 0.8, -1.5)
@@ -187,7 +188,7 @@ enum HeidiSceneBuilder {
         let fill = SCNLight()
         fill.type = .omni
         fill.color = UIColor(red: 0.82, green: 0.76, blue: 0.86, alpha: 1)
-        fill.intensity = 100
+        fill.intensity = 70
         fill.attenuationStartDistance = 0.5
         fill.attenuationEndDistance = 5
         let fillNode = SCNNode()

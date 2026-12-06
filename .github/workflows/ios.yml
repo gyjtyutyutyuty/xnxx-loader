@@ -109,7 +109,7 @@ jobs:
           launch -seedSession 1 -deckTab session
           xcrun simctl io "$UDID" screenshot out/tab-session.png
           launch -deckTab patches -forceModel 1
-          xcrun simctl io "$UDID" screenshot out/tab-patches-staged.png
+          xcrun simctl io "$UDID" screenshot out/tab-patches.png
           launch -deckTab device
           xcrun simctl io "$UDID" screenshot out/tab-device.png
           launch -deckTab routes
